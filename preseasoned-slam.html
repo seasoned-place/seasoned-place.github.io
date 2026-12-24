@@ -138,19 +138,15 @@
           <button class="quiet-button" id="match-reset">Reset view</button>
         </div>
         <div class="pair-data">
+          <div class="pair-browse"><button id="prev-link" aria-label="Previous match">‹</button><span id="pair-index"></span><button id="next-link" aria-label="Next match">›</button></div>
           <div class="pair-photos">
             <figure><img id="match-a" alt="Object in the work session" width="640" height="360" loading="lazy"><figcaption>Work <span></span></figcaption></figure>
             <figure><img id="match-b" alt="Object in the meeting session" width="640" height="360" loading="lazy"><figcaption>Meeting <span></span></figcaption></figure>
           </div>
-          <div class="pair-info" aria-live="polite"></div>
-          <div class="pair-browse"><button id="prev-link" aria-label="Previous match">‹</button><span id="pair-index"></span><button id="next-link" aria-label="Next match">›</button></div>
+          <div class="pair-info" aria-live="polite" aria-atomic="true"></div>
         </div>
       </div>
       <div class="transport"><button class="run" id="links-play" disabled>Replay</button><input type="range" id="links-seek" disabled min="0" max="109" value="109" aria-label="Reveal predicted matches"><output id="links-clock" for="links-seek"></output></div>
-      <div class="pair-verdict">
-        <p id="match-reason" aria-live="polite"></p>
-        <button type="button" class="text-link" id="next-fp" disabled>Next false positive →</button>
-      </div>
       <p class="figure-note" id="pair-status" role="status">Loading the two recorded maps…</p>
     </div>
     <section class="system-group stage-guide" aria-labelledby="matcher-steps">

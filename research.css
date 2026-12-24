@@ -97,9 +97,8 @@ main #system .demo-section .system-part {margin-top:0}
 .pair-photos figcaption {display:flex;align-items:center;gap:6px;justify-content:space-between;font-size:.86rem;font-weight:500;color:var(--ink)}
 .pair-photos figcaption span {font-weight:400;color:var(--muted)}
 .pair-data .pair-info {font-size:.86rem;text-align:center;line-height:1.5;min-height:0;padding:0;margin:12px 0 4px;border:0;color:var(--muted)}
-.pair-data .pair-browse {font:13px Mono,monospace}
-#next-fp {border:0;background:none;color:var(--ink);font:inherit;font-size:14px;cursor:pointer;padding:6px 0}
-#next-fp:disabled {opacity:.45;cursor:default}
+.pair-info small {display:block;margin-top:4px;font-size:.78rem;line-height:1.45;text-wrap:balance}
+.pair-data .pair-browse {font:13px Mono,monospace;margin-bottom:10px}
 .pair-scene #match-lines {cursor:crosshair}
 .pair-scene #match-lines:active {cursor:grabbing}
 main .result-group .outcome-tabs {justify-content:flex-start;gap:clamp(24px,4vw,50px);margin-top:12px;border-bottom:1px solid var(--line)}
@@ -376,15 +375,6 @@ main .demo-section .part-heading p {margin-top:7px}
  .slam-page .paper-actions {display:flex;flex-wrap:wrap}
  .slam-page .paper-actions a {min-width:0}
  .task-pipeline nav .pipeline-end {align-items:start}
-}
-
-.pair-verdict {display:flex;align-items:baseline;justify-content:space-between;gap:18px;margin-top:14px}
-.pair-verdict p {font-size:.92rem;color:var(--body-copy);line-height:1.55;min-height:3.1em}
-.pair-verdict button {flex:none;font-size:.88rem;white-space:nowrap}
-@media(max-width:680px){
- .pair-verdict {display:block}
- .pair-verdict p {min-height:4.65em;font-size:.87rem}
- .pair-verdict button {margin-top:5px}
 }
 
 /* Keep pointer hints on the devices that can use them. */

@@ -22,12 +22,11 @@ async function init(){
     }
     return {groups,cloud};
   });
-  const links=evidence.links.map(({a,b,result,stage,explanation})=>{
+  const links=evidence.links.map(({a,b,result,stage,identicalObjectFragment})=>{
     const {moved}=scene.matches.find(m=>m.a===a&&m.b===b);
-    return {a:objects[0].get(a),b:objects[1].get(b),result,stage,explanation,moved};
+    return {a:objects[0].get(a),b:objects[1].get(b),result,stage,identicalObjectFragment,moved};
   }).sort((u,v)=>u.stage-v.stage||u.a.center[0]-v.a.center[0]);
   const total=links.length;
-  const errors=links.flatMap((m,i)=>m.result==='incorrect'?[i]:[]);
   const requested=Number(new URLSearchParams(location.search).get('match'))-1;
   let count=total,hover=-1,locked=-1,projection=[],cameras=[],ratio=1,frame=0;
   const sample=links.findIndex(link=>link.a.id===159);
@@ -42,8 +41,12 @@ async function init(){
     $('pair-index').textContent=match?'Match '+(i+1)+' / '+total:'Select a match';
     photos.classList.toggle('empty',!match);
     info.textContent=match?verdict[match.result]+' · '+(match.moved?'Predicted move':'Predicted in place'):'Select any visible line.';
-    $('match-reason').textContent=match?.explanation||'';
     if(!match)return;
+    if(match.result==='incorrect'&&match.moved&&match.identicalObjectFragment){
+      const note=document.createElement('small');
+      note.textContent='Over-segmentation led to a match with a different, visually identical object.';
+      info.append(note);
+    }
     for(const side of ['a','b']){
       const {label,id}=match[side],image=$('match-'+side);
       image.alt=(side==='a'?'Work':'Meeting')+' · '+label+' #'+id;
@@ -152,13 +155,6 @@ async function init(){
     if(count<total)reveal(total);
     select(i<0?(delta>0?0:total-1):(i+delta+total)%total);
   }
-  $('next-fp').disabled=!errors.length;
-  $('next-fp').onclick=()=>{
-    const i=selected();
-    stop();
-    if(count<total)reveal(total);
-    select(errors.find(index=>index>i)??errors[0]);
-  };
   $('prev-link').onclick=()=>step(-1);$('next-link').onclick=()=>step(1);
   $('match-reset').onclick=control.reset;
   lines.addEventListener('keydown',e=>{

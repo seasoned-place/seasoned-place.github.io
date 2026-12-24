@@ -106,8 +106,7 @@ const control=orbit(panel.map(view=>view.canvas),defaults,({yaw,pitch,zoom,panX,
 function sync(){
   gallery.classList.toggle('rotating',interactive&&ready);
   $('maps-reset').disabled=!interactive;
-  $('ct1-caption').textContent=interactive?
-    ready?'3D preview · Sampled points from scored instances only.':'Loading the 3D maps…':'';
+  $('ct1-caption').textContent=interactive&&!ready?'Loading the 3D maps…':'';
 }
 function explore(){
   if(interactive)return;
