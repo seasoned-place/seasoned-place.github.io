@@ -1,4 +1,3 @@
-import {bindViewport,defaultView} from '../viewport.js';
 import {scrub} from '../scrub.js';
 import {Room,prepare,sampleCount} from './room.js';
 import {sequence,progress,layout,drawArchive,contraction,clamp,mix,smooth,tag,counter,acrossDays} from './story.js';
@@ -19,7 +18,6 @@ const asset=f=>new URL(f,import.meta.url).href;
 const still=(index,style)=>asset('stills/'+index+'-'+style+'.webp');
 const icons={
   back:'M14 6l-6 6 6 6',next:'M10 6l6 6-6 6',down:'M5 9l7 7 7-7',
-  fit:'M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5M9 9h6v6H9z',
   replay:'M4 10a8 8 0 1 1 1.6 7M4 4v6h6',play:'M7 5l11 7-11 7z',
   pause:'M8 5v14M16 5v14',skip:'M5 6l10 6-10 6zM19 5v14'
 };
@@ -51,7 +49,6 @@ stage.insertAdjacentHTML('beforeend',`
   </div>
   <div class="sp-tools" hidden>
     <div class="sp-transport">
-      <button class="sp-fit" hidden title="${words('Reset view','시점 초기화')}" aria-label="${words('Reset view','시점 초기화')}">${svg('fit')}</button>
       <button class="sp-replay" aria-label="${words('Replay intro','DAY 01부터 다시 재생')}" title="${words('Replay intro','DAY 01부터 다시 재생')}">${svg('replay')}${lab?'':'<span>Replay intro</span>'}</button>
       ${button('play','pause',words('Pause','일시 정지'))}
     </div>
@@ -64,7 +61,6 @@ const room=$('.sp-room'),canvas=$('.sp-room canvas'),archive=$('.sp-archive'),ct
 const deposit=$('.sp-deposit'),copy=deposit.getContext('2d');
 const cover=$('.sp-cover'),dock=$('.sp-docked'),label=$('.sp-tag'),range=$('.sp-range');
 const dayPicker=$('#sp-day'),eventPicker=$('#sp-event');
-const fit=$('.sp-fit'),liveView={...defaultView};
 const posterImages=all('.sp-room img');
 let mode=lab?Math.max(0,looks.indexOf(param.get('look'))):0;
 let story,renderer,sessions,playing=false,visible=true,rate=1,frame=0;
@@ -103,7 +99,7 @@ function start(isPlaying){
 function seek(seconds,resume=false) {
   if(!story)return;
   manual=null;
-  if(seconds<story.finish)resetView();
+  if(seconds<story.finish)target=[0,0];
   liveOrigin=story.first;
   t=Math.max(0,seconds);
   start(resume);
@@ -156,7 +152,7 @@ function metadata(state){
     label.hidden=!show;
     if(!lab){
       stage.tabIndex=ready?0:-1;
-      stage.setAttribute('aria-label',ready?'Office visits. Choose a day and event. Scroll up to zoom in. Right-drag to pan. Home resets the view.':'The first day in the office, then visits through Day 30');
+      stage.setAttribute('aria-label',ready?'Office visits. Use the day and event controls to explore the room.':'The first day in the office, then visits through Day 30');
     }
     dock.hidden=!ready;
     archive.hidden=ready;
@@ -224,12 +220,11 @@ function drawRoom(from,to,phase,geo,x,y,detail=false) {
   if(!glReady)return fallbackFrame(from,to,phase);
   if(phase===1){from=to;phase=0;}
   if(phase===0)to=from;
-  const viewport=stage.dataset.stage==='live'?liveView:defaultView;
-  const key=[from,to,phase.toFixed(4),mode,viewport.zoom,viewport.panX,viewport.panY,x.toFixed(3),y.toFixed(3),site.dataset.theme,geo.width,geo.height,devicePixelRatio,detail].join('/');
+  const key=[from,to,phase.toFixed(4),mode,x.toFixed(3),y.toFixed(3),site.dataset.theme,geo.width,geo.height,devicePixelRatio,detail].join('/');
   if(prevKey!==key)samples=0;
   const count=detail?sampleCount:1;
   if(samples<count){
-    renderer.draw({from,to,phase,mode,x,y,dark:site.dataset.theme==='dark',w:geo.width,h:geo.height,detail,sample:samples,viewport});
+    renderer.draw({from,to,phase,mode,x,y,dark:site.dataset.theme==='dark',w:geo.width,h:geo.height,detail,sample:samples});
     prevKey=key;
     samples++;
     if(samples<count)request();
@@ -312,53 +307,25 @@ function choose(look) {
   updateButtons();
   draw();
 }
-function resetView(){
-  Object.assign(liveView,defaultView);
-  fit.hidden=true;
-  target=[0,0];
-  request();
-}
-fit.onclick=resetView;
-// A downward scroll at the initial framing must still reach the paper.
-bindViewport(stage,liveView,{
-  minZoom:1,
-  bounds:()=>canvas.getBoundingClientRect(),
-  enabled(e){
-    if(!glReady||stage.dataset.stage!=='live'||e.target!==stage)return false;
-    if(e.type==='keydown')return true;
-    const r=canvas.getBoundingClientRect();
-    return e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom;
-  },
-  change(){
-    // Keep the angle stable while the reader inspects a detail.
-    target=pointer.slice();
-    fit.hidden=false;
-    request();
-  }
-});
-stage.addEventListener('keydown',e=>{
-  if(e.target===stage&&e.key==='Home'&&!fit.hidden){e.preventDefault();resetView();}
-});
 function viewPoint(e){
-  if(!story||t<story.finish||reduced.matches||!fit.hidden||e.buttons===2)return;
+  if(e.pointerType!=='mouse'||e.buttons||!story||t<story.finish||reduced.matches)return;
   const r=stage.getBoundingClientRect();
   target=[2*clamp((e.clientX-r.left)/r.width)-1,2*clamp((e.clientY-r.top)/r.height)-1];
   request();
 }
 stage.addEventListener('pointermove',viewPoint);
 stage.addEventListener('pointerdown',e=>{
-  if(!e.isPrimary||e.button!==0||stage.dataset.stage!=='live'||e.target.closest('a,button,select,label,.sp-tools,.sp-tag'))return;
-  finger=[e.clientX,e.clientY,e.pointerId];
+  if(e.pointerType!=='touch'||!e.isPrimary||stage.dataset.stage!=='live'||e.target.closest('a,button,select,label,.sp-tools,.sp-tag'))return;
+  finger={x:e.clientX,id:e.pointerId};
 });
 stage.addEventListener('pointerup',e=>{
-  if(!finger||finger[2]!==e.pointerId)return;
-  const [x]=finger;
+  if(finger?.id!==e.pointerId)return;
+  const {x}=finger;
   finger=null;
-  if(!story||stage.dataset.stage!=='live')return;
-  if(e.pointerType==='touch'&&Math.abs(e.clientX-x)>60)stepDay(e.clientX<x?1:-1);
+  if(stage.dataset.stage==='live'&&Math.abs(e.clientX-x)>60)stepDay(e.clientX<x?1:-1);
 });
-stage.addEventListener('pointerleave',()=>{if(fit.hidden)target=[0,0];request();});
-stage.addEventListener('pointercancel',()=>{finger=null;if(fit.hidden)target=[0,0];request();});
+stage.addEventListener('pointerleave',()=>{target=[0,0];request();});
+stage.addEventListener('pointercancel',()=>{finger=null;target=[0,0];request();});
 $('.sp-play').onclick=()=>start(!playing);
 $('.sp-replay').onclick=()=>seek(0,true);
 $('.sp-back').onclick=()=>stepDay(-1);

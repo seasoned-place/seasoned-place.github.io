@@ -301,7 +301,7 @@ export class Room {
     gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,indices,gl.STATIC_DRAW);
   }
 
-  draw({from,to,phase,mode,x,y,dark,w,h,detail=false,sample=0,camera,viewport}){
+  draw({from,to,phase,mode,x,y,dark,w,h,detail=false,sample=0,camera}){
     const gl=this.gl;
     const {scale,width,height}=resolution(w,h,devicePixelRatio,detail,this.maxSide);
     if(!this.frame||this.frame.width!==width||this.frame.height!==height){
@@ -311,13 +311,9 @@ export class Room {
       this.frame=target(gl,width,height);
     }
     const portrait=w<h;
-    const worldWidth=camera?.width??(portrait?11.1:Math.max(12.05,6.98*w/h))/(viewport?.zoom??1);
+    const worldWidth=camera?.width??(portrait?11.1:Math.max(12.05,6.98*w/h));
     const view=camera?.view??frameMatrix(((portrait?-23:61)+x*6)*Math.PI/180,((portrait?52:34)+y*4.2)*Math.PI/180,
                            worldWidth,worldWidth*h/w,portrait?[-.63,-1.2,.79]:[-.63,-.56,1.20]);
-    if(viewport){
-      view.matrix[12]+=2*viewport.panX;
-      view.matrix[13]-=2*viewport.panY;
-    }
     if(detail){
       view.matrix[12]+=2*offsets[sample][0]/width;
       view.matrix[13]+=2*offsets[sample][1]/height;

@@ -378,7 +378,7 @@ main .demo-section .part-heading p {margin-top:7px}
 }
 
 /* Keep pointer hints on the devices that can use them. */
-:is(canvas,.sp-stage)[data-panning] {cursor:move!important}
+canvas[data-panning] {cursor:move!important}
 @media (hover:none) and (pointer:coarse) {
  .mouse-hint {display:none}
 }
