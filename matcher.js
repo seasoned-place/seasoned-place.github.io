@@ -9,6 +9,13 @@ const seek=$('links-seek'),play=$('links-play');
 const info=document.querySelector('.pair-info');
 const verdict={correct:'Correct match',incorrect:'False positive',unscored:'Unscored match'};
 const tone=result=>({correct:dark()?'#62cbb5':'#177e70',incorrect:dark()?'#fb9596':'#c74a5e',unscored:dark()?'#afbac6':'#8392a1'})[result];
+// The reviewed correspondence explains the error independently of its motion label.
+function matchNote(link){
+  if(link.result!=='incorrect')return '';
+  if(link.identicalObjectFragment)return 'Over-segmentation led to a match with a different, visually identical object.';
+  if(link.poorReconstruction)return 'Poor 3D reconstruction prevented the object from being associated with its ground-truth instance.';
+  return '';
+}
 async function init(){
   const {scene,evidence,a,b}=await pair();
   const objects=scene.sessions.map(s=>new Map(s.objects.map(o=>[o.id,o])));
@@ -22,9 +29,10 @@ async function init(){
     }
     return {groups,cloud};
   });
-  const links=evidence.links.map(({a,b,result,stage,identicalObjectFragment})=>{
+  const links=evidence.links.map(link=>{
+    const {a,b,result,stage}=link;
     const {moved}=scene.matches.find(m=>m.a===a&&m.b===b);
-    return {a:objects[0].get(a),b:objects[1].get(b),result,stage,identicalObjectFragment,moved};
+    return {a:objects[0].get(a),b:objects[1].get(b),result,stage,moved,note:matchNote(link)};
   }).sort((u,v)=>u.stage-v.stage||u.a.center[0]-v.a.center[0]);
   const total=links.length;
   const requested=Number(new URLSearchParams(location.search).get('match'))-1;
@@ -42,9 +50,9 @@ async function init(){
     photos.classList.toggle('empty',!match);
     info.textContent=match?verdict[match.result]+' · '+(match.moved?'Predicted move':'Predicted in place'):'Select any visible line.';
     if(!match)return;
-    if(match.result==='incorrect'&&match.moved&&match.identicalObjectFragment){
+    if(match.note){
       const note=document.createElement('small');
-      note.textContent='Over-segmentation led to a match with a different, visually identical object.';
+      note.textContent=match.note;
       info.append(note);
     }
     for(const side of ['a','b']){
