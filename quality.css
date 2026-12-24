@@ -1,0 +1,40 @@
+.validation {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:26px}
+.validation-title {grid-column:1/-1;display:flex;align-items:baseline;flex-wrap:wrap;gap:3px 16px;font-size:.81rem;color:var(--muted)}
+.validation-title h4 {font-size:1.03rem;color:var(--ink);margin-right:auto;letter-spacing:-.02em}
+.validation-title b {font-weight:550;color:var(--ink)}
+.compare {position:relative;width:100%;aspect-ratio:1270/715;border-radius:8px;overflow:hidden;background:var(--surface)}
+.compare img,.compare canvas,.compare input {position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.compare .rgb {clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+.compare i {position:absolute;top:0;bottom:0;left:var(--split);width:2px;transform:translateX(-50%);background:white;box-shadow:0 0 3px #09152680}
+.compare i:after {content:'‹ ›';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:26px;height:26px;display:grid;place-items:center;font:600 16px Inter;color:#253540;background:white;border-radius:50%;box-shadow:0 1px 8px #09152650;white-space:pre}
+.compare input[type=range] {opacity:0;margin:0;cursor:ew-resize;touch-action:pan-y}
+.compare:focus-within {outline:2px solid var(--ink);outline-offset:3px}
+
+.depth-scale {display:inline-flex;align-items:center;gap:7px;white-space:nowrap;color:var(--muted);font-variant-numeric:tabular-nums}
+.depth-scale i {width:clamp(48px,6vw,80px);height:6px;background:linear-gradient(to right,#ffda74,#f67b59,#a34b8f,#4a519d,#233762);border-radius:5px}
+.check-depth .depth-scale {display:flex;justify-content:center;gap:9px;margin-top:10px;font-size:.8125rem}
+.check-depth .depth-scale i {width:30%;max-width:152px}
+.no-depth {display:flex;align-items:center;gap:6px;margin-left:8px}
+.no-depth:before {content:'';width:10px;height:10px;border-radius:3px;background:#131a22;border:1px solid var(--line)}
+
+.validation-title {align-items:center;gap:10px}
+.validation .view-index {display:flex}
+.validation .view-index button {font-size:.79rem}
+.validation[aria-busy=true] .compare {opacity:.5}
+.validation figure figcaption {font-size:.875rem;color:var(--muted);margin:0 0 7px}
+.validation figure figcaption b {font-weight:500}
+.validation figure figcaption :last-child {color:var(--ink)}
+
+
+
+@media(max-width:810px){
+ .validation {gap:10px}
+ .validation .view-index button {padding:6px 8px}
+ .validation figcaption {font-size:.78rem}
+}
+@media(max-width:670px){
+ .validation {grid-template-columns:1fr;gap:15px}
+ .validation .view-index {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%}
+ .validation .view-index button {font-size:.76rem;text-wrap:balance;padding:6px 3px}
+
+}

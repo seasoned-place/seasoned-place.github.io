@@ -1,0 +1,37 @@
+body.copy-mode [data-copy] {
+  cursor:text;scroll-margin-top:92px;border-radius:4px;
+  outline:1px dashed transparent;outline-offset:4px
+}
+body.copy-mode [data-copy]:hover {outline-color:var(--muted)}
+body.copy-mode [data-copy][data-draft] {outline-color:#5487bb}
+body.copy-mode [data-copy][data-editing] {outline:1px solid #5487bb;background:#558adb0d}
+body:has(#copy-editor) {padding-bottom:130px}
+body:has(.edit-field:not([hidden])) {padding-bottom:390px}
+#copy-editor {
+  position:fixed;bottom:16px;right:16px;z-index:3900;max-height:calc(100dvh - 38px);overflow:auto;
+  display:grid;gap:10px;width:min(440px,calc(100% - 32px));padding:14px 16px;border-radius:15px;
+  color:var(--ink);background:var(--bg);border:1px solid var(--line);
+  box-shadow:0 12px 48px #1018211f,0 1px 4px #10182115;
+  font:14px/1.55 Inter,system-ui,sans-serif;letter-spacing:-.02em;word-break:keep-all;text-align:left
+}
+#copy-editor .edit-tools,#copy-editor .edit-field>div {display:flex;gap:7px;align-items:center;justify-content:space-between}
+#copy-editor [role=status] {margin-right:auto;color:var(--muted);font-size:12px}
+#copy-editor button {padding:7px 10px;background:var(--surface);color:var(--ink);border-radius:7px;font-size:13px}
+#copy-editor [data-action=export],#copy-editor [data-action=done] {color:var(--bg);background:var(--ink)}
+#copy-editor button:disabled {opacity:.46}
+#copy-editor button:hover:not(:disabled) {box-shadow:0 0 0 1px var(--muted)}
+#copy-editor p {font-size:12px;line-height:1.5;color:var(--muted);margin:0}
+#copy-editor .edit-field p {margin:2px 0 10px}
+#copy-editor label {position:absolute;clip-path:inset(100%)}
+#copy-editor textarea {
+  appearance:none;display:block;width:100%;resize:vertical;min-height:83px;max-height:38dvh;
+  font:15px/1.48 Inter,system-ui,sans-serif;letter-spacing:-.015em;background:var(--surface);
+  color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px
+}
+#copy-editor textarea:focus {outline:1px solid var(--muted)}
+@media (max-width:560px){
+  #copy-editor {padding:10px;right:8px;bottom:8px;width:calc(100% - 16px);gap:7px}
+  #copy-editor .edit-tools {gap:4px;font-size:13px}
+  #copy-editor button {font-size:12px;padding:6px}
+  #copy-editor textarea {font-size:16px}
+}

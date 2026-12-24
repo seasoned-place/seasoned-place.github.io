@@ -1,0 +1,12 @@
+.DS_Store
+Thumbs.db
+node_modules/
+__pycache__/
+.env
+.env.*
+*.log
+*.tar.gz
+*.zip
+assets/manuscript.pdf
+design/
+intro-lab/

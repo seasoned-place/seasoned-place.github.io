@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fafbfc">
+  <script>try{document.documentElement.dataset.theme=localStorage.getItem("seasoned-theme")==="dark"?"dark":"light"}catch{document.documentElement.dataset.theme="light"}</script>
+  <meta name="description" content="Semantic SLAM for individual RGB-D sessions and a cross-session matcher for detecting object changes. Preseasoned-SLAM is the reference system for the two conventional tasks in Seasoned Place.">
+  <title>Preseasoned-SLAM: Online Semantic SLAM and Cross-Session Object Matching</title>
+  <link rel="canonical" href="https://seasoned-place.github.io/preseasoned-slam.html">
+  <link rel="icon" href="icon.svg?v=4" type="image/svg+xml">
+  <link rel="preload" href="assets/Inter-Regular.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="opening/opening.css">
+  <link rel="stylesheet" href="project.css">
+  <link rel="stylesheet" href="reading.css">
+  <link rel="stylesheet" href="figures.css">
+  <link rel="stylesheet" href="controls.css">
+  <link rel="stylesheet" href="article.css">
+  <link rel="stylesheet" href="research.css">
+  <script>document.documentElement.dataset.layout="main"</script>
+  <script type="module" src="reading.js"></script>
+  <script type="module" src="slam.js"></script>
+  <script type="module" src="controls.js"></script>
+</head>
+<body class="slam-page">
+<a class="skip" href="#semantic-slam">Skip to Semantic SLAM</a>
+<header class="site-header revealed">
+  <a class="slam-wordmark" href="#overview" aria-label="Preseasoned-SLAM overview">Preseasoned-SLAM</a>
+  <button id="chapters-toggle" aria-expanded="false" aria-controls="chapters" aria-label="Sections"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+  <nav id="chapters" aria-label="Main navigation">
+    <a href="#overview">Overview</a>
+    <a href="#semantic-slam">Semantic SLAM</a>
+    <a href="#cross-session-matcher">Cross-session matcher</a>
+    <a href="#setup">Run the code</a>
+  </nav>
+  <div class="header-controls">
+    <button class="theme-toggle" id="theme-toggle" aria-label="Switch to dark theme" aria-pressed="false"><svg class="sun-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg><svg class="moon-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 13A8.5 8.5 0 0 1 11 3.5 8.5 8.5 0 1 0 20.5 13Z"/></svg></button></div>
+</header>
+<main>
+  <section class="section slam-intro" id="overview" aria-labelledby="slam-title">
+    <a class="back-home" href="./?at=live#system">← Seasoned Place</a>
+    <h1 id="slam-title">Preseasoned-SLAM: <span>Online <span class="term">Semantic SLAM</span> <span class="term">and Cross-Session</span> Object Matching</span></h1>
+    <button type="button" class="system-figure" aria-label="Enlarge Figure 5 from the paper" aria-haspopup="dialog" data-zoom="Figure 5 · Preseasoned-SLAM">
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><path d="M10 7v6M7 10h6m2 2 6 6"/></svg>
+      <img src="assets/figure5.svg" alt="Semantic SLAM (CT1) turns a session into a camera trajectory and an object map. The cross-session matcher (CT2) aligns two maps and identifies objects that stayed in place, moved, appeared or disappeared." width="2361" height="1303">
+    </button>
+    <p class="section-lead">Preseasoned-SLAM is our reference system for the two conventional tasks. Semantic SLAM estimates the camera trajectory and builds a semantic object map online for each session (CT1). The cross-session matcher finds object correspondences and estimates the scene delta between two sessions (CT2). We chose the prefix <em>Pre-</em> because these maps and matches help build a history of the place before a robot tackles the seasoned tasks.</p>
+    <nav class="paper-actions" aria-label="Preseasoned-SLAM resources">
+      <a role="link" aria-disabled="true" data-resource="code"><span>Code on GitHub<small>Coming soon</small></span></a>
+      <a role="link" aria-disabled="true" data-resource="arxiv"><span>arXiv<small>Coming soon</small></span></a>
+    </nav>
+  </section>
+  <section class="section chapter system-section" id="semantic-slam" aria-labelledby="mapper-title">
+    <div class="section-heading" id="session-mapper">
+      <h2 class="chapter-label" id="mapper-title"><span>Component 1</span>Semantic SLAM</h2>
+      <p class="section-lead">The semantic SLAM component builds a 3D map of object instances. It estimates the camera trajectory as frames arrive or uses a supplied trajectory.</p>
+    </div>
+      <div class="mapping-film">
+        <div class="figure-head">
+          <h4>Online semantic SLAM</h4>
+          <div class="choice" role="group" aria-label="Online semantic SLAM video">
+            <button data-film="office" aria-pressed="true">Office</button>
+            <button data-film="conference" aria-pressed="false">Conference room</button>
+          </div>
+        </div>
+        <video class="paper-film" controls muted playsinline loop preload="none" width="1800" height="800" poster="assets/film/office.webp" src="assets/film/office.mp4" aria-label="Camera frames and instance masks alongside the estimated trajectory and growing object map" aria-describedby="movie-source"></video>
+        <p class="figure-note"><span id="movie-source" aria-live="polite">Office · Day 08 · Experiment</span><span>4× playback</span></p>
+      </div>
+    <div id="online" class="system-part">
+      <div class="figure-head">
+        <h4>Interactive map replay</h4>
+        <div class="choice" role="group" aria-label="Recorded online mapping session"><button data-run="office" aria-pressed="true">Office</button><button data-run="conference" aria-pressed="false">Conference room</button></div>
+      </div>
+      <div class="run-meta"><span id="online-source">Day 15 · Research</span></div>
+      <div class="online-grid">
+        <figure>
+          <div class="mask-view"><canvas id="online-rgb" width="480" height="270" aria-label="Recorded color frame with associated detection masks"></canvas></div>
+          <figcaption>RGB + detections <span id="online-frame"></span></figcaption>
+          <div class="run-counters"><div><b id="batch-count">—</b>detections</div><div><b id="confirmed-count">—</b>confirmed</div><div><b id="pending-count">—</b>tentative</div></div>
+        </figure>
+        <figure><div class="point-stage"><canvas id="online-map" tabindex="0" aria-label="Growing 3D instance map. Drag or use arrows to rotate. Scroll or use plus and minus to zoom. Right-drag or use Shift and the arrow keys to pan. Home resets the view."></canvas><canvas id="online-line" aria-hidden="true"></canvas><button id="online-reset" class="quiet-button">Reset view</button></div>
+          <figcaption>Online object map <span>Drag to rotate<span class="mouse-hint"> · Scroll to zoom · Right-drag to pan</span></span></figcaption></figure>
+      </div>
+      <div class="transport"><button class="run" id="online-play" disabled>Play</button><input id="online-time" aria-label="Position in the recorded run" type="range" min="0" max="119" value="119" disabled><output for="online-time" id="online-clock"></output><select id="online-speed" aria-label="Playback speed" class="compact-select"><option value="1">1×</option><option value="2">2×</option><option value="4" selected>4×</option></select></div>
+      <p class="figure-note" id="online-status" role="status">Loading recorded map updates…</p>
+    </div>
+    <section class="system-group stage-guide" aria-labelledby="mapper-steps">
+      <div class="part-heading"><h3 id="mapper-steps">How semantic SLAM works</h3><p>Follow a monitor through tracking and local mapping, then see how loop closure corrects the trajectory on a revisit.</p></div>
+    <div class="system-part" id="mapper">
+      <div class="walkthrough" data-walkthrough="mapper">
+        <div class="stage-screen">
+          <div class="stage-panel" id="mapper-panel" role="tabpanel" aria-labelledby="mapper-step-0">
+            <canvas class="stage-canvas" role="img" aria-label="Recorded semantic SLAM examples"></canvas>
+            <div class="stage-key" aria-hidden="true"></div>
+          </div>
+          <div class="stage-description">
+            <span class="stage-counter"></span>
+            <h4></h4><p></p>
+          </div>
+        </div>
+        <div class="stage-controls">
+          <button class="stage-play" type="button" aria-label="Play semantic SLAM stages">Play</button>
+          <div class="stage-nav" role="tablist" aria-label="Semantic SLAM stages">
+            <button id="mapper-step-0" role="tab" aria-selected="true" aria-controls="mapper-panel" tabindex="0" data-module="perceive"><span>01</span>Per-frame perception</button>
+            <button id="mapper-step-1" role="tab" aria-selected="false" aria-controls="mapper-panel" tabindex="-1" data-module="track"><span>02</span>Tracking</button>
+            <button id="mapper-step-2" role="tab" aria-selected="false" aria-controls="mapper-panel" tabindex="-1" data-module="local"><span>03</span>Local mapping</button>
+            <button id="mapper-step-3" role="tab" aria-selected="false" aria-controls="mapper-panel" tabindex="-1" data-module="loop"><span>04</span>Loop closure</button>
+          </div>
+        </div>
+        <p class="figure-note stage-note" role="status"></p>
+      </div>
+    </div>
+    </section>
+    <section class="system-group mode-guide" aria-labelledby="modes-title">
+      <div class="part-heading"><h3 id="modes-title">Operating modes of Preseasoned-SLAM</h3></div>
+      <div class="mapping-modes">
+        <div><h4>Online SLAM</h4><p>Track the camera and update the object map as frames arrive. Optimization runs in parallel.</p></div>
+        <div><h4>Offline SLAM</h4><p>Process a recorded visit without a real-time deadline. Tracking waits for each keyframe update before continuing.</p></div>
+        <div><h4>Mapping</h4><p>Build the object map from given camera poses. The benchmark uses ground-truth poses to isolate mapping quality.</p></div>
+      </div>
+    </section>
+  </section>
+
+  <section class="section chapter system-section" id="cross-session-matcher" aria-labelledby="matcher-title">
+    <div class="section-heading" id="session-matcher">
+      <h2 class="chapter-label" id="matcher-title"><span>Component 2</span>Cross-session matcher</h2>
+      <p class="section-lead">The matching component links instances of the same object across two session maps. It identifies objects that appeared or disappeared and estimates the 6DoF motion of each object that moved.</p>
+    </div>
+    <div class="system-part" id="matching">
+      <div class="figure-head"><h4>Object correspondences</h4><span class="run-source">Office · Day 08</span></div>
+      <p class="figure-intro">Drag to rotate both maps, scroll to zoom or right-drag to pan. Select a line to see the match in both camera views.</p>
+      <div class="pair-demo">
+        <div class="pair-scene">
+          <canvas id="match-clouds" aria-hidden="true"></canvas>
+          <canvas id="match-lines" tabindex="0" aria-label="Work and Meeting maps. Drag or use arrows to rotate. Scroll to zoom. Right-drag or use Shift and the arrow keys to pan. Brackets select the previous or next link. Home resets the view."></canvas>
+          <span class="pair-tag"><i></i>Work</span><span class="pair-tag"><i></i>Meeting</span>
+          <button class="quiet-button" id="match-reset">Reset view</button>
+        </div>
+        <div class="pair-data">
+          <div class="pair-photos">
+            <figure><img id="match-a" alt="Object in the work session" width="640" height="360" loading="lazy"><figcaption>Work <span></span></figcaption></figure>
+            <figure><img id="match-b" alt="Object in the meeting session" width="640" height="360" loading="lazy"><figcaption>Meeting <span></span></figcaption></figure>
+          </div>
+          <div class="pair-info" aria-live="polite"></div>
+          <div class="pair-browse"><button id="prev-link" aria-label="Previous match">‹</button><span id="pair-index"></span><button id="next-link" aria-label="Next match">›</button></div>
+        </div>
+      </div>
+      <div class="transport"><button class="run" id="links-play" disabled>Replay</button><input type="range" id="links-seek" disabled min="0" max="109" value="109" aria-label="Reveal predicted matches"><output id="links-clock" for="links-seek"></output></div>
+      <div class="pair-verdict">
+        <p id="match-reason" aria-live="polite"></p>
+        <button type="button" class="text-link" id="next-fp" disabled>Next false positive →</button>
+      </div>
+      <p class="figure-note" id="pair-status" role="status">Loading the two recorded maps…</p>
+    </div>
+    <section class="system-group stage-guide" aria-labelledby="matcher-steps">
+      <div class="part-heading"><h3 id="matcher-steps">How the cross-session matcher works</h3><p>Per-session preparation extracts appearance features and dense point clouds for each instance. The matcher then compares the two sessions in three stages.</p></div>
+    <div class="system-part" id="matcher-modules">
+      <div class="walkthrough" data-walkthrough="matcher">
+        <div class="stage-screen">
+          <div class="stage-panel" id="matcher-panel" role="tabpanel" aria-labelledby="matcher-step-0">
+            <canvas class="stage-canvas" role="img" aria-label="Recorded cross-session matching examples"></canvas>
+            <div class="stage-key" aria-hidden="true"></div>
+          </div>
+          <div class="stage-description">
+            <span class="stage-counter"></span>
+            <h4></h4><p></p>
+          </div>
+        </div>
+        <div class="stage-controls">
+          <button class="stage-play" type="button" aria-label="Play cross-session matcher stages">Play</button>
+          <div class="stage-nav" role="tablist" aria-label="Cross-session matcher stages">
+            <button id="matcher-step-0" role="tab" aria-selected="true" aria-controls="matcher-panel" tabindex="0" data-step="align"><span>01</span>Map alignment</button>
+            <button id="matcher-step-1" role="tab" aria-selected="false" aria-controls="matcher-panel" tabindex="-1" data-step="associate"><span>02</span>Object association</button>
+            <button id="matcher-step-2" role="tab" aria-selected="false" aria-controls="matcher-panel" tabindex="-1" data-step="delta"><span>03</span>Scene delta estimation</button>
+          </div>
+        </div>
+        <p class="figure-note stage-note" role="status"></p>
+      </div>
+    </div>
+    </section>
+  </section>
+
+  <section class="section setup-section" id="setup">
+    <h2>Run Preseasoned-SLAM</h2>
+    <p>Install the dependencies and model weights in the <a class="text-link" href="assets/reference-system-guide.md" download>setup guide</a>. The released code updates tracking recovery, uses corrected camera poses and retains full DINOv3 features for matching. These changes can affect the reported scores.</p>
+    <ol>
+      <li><h3>Map each session</h3><p>Provide the RGB-D stream and initial camera pose to semantic SLAM. It writes the trajectory and object map to one run folder per visit. Choose online or offline SLAM, or supply a trajectory for mapping.</p></li>
+      <li><h3>Match the visits</h3><p>List the run folders in chronological order in <code>cross_session_matcher/sessions.txt</code>. Prepare each session once, then match pairs to recover correspondences, motion and added or removed objects.</p></li>
+      <li><h3>Evaluate the outputs</h3><p>Export the session maps for CT1 and the pairs for CT2. The <a class="text-link" href="assets/benchmark-guide.md" download>evaluation guide</a> describes the file formats and scoring.</p></li>
+    </ol>
+  </section>
+</main>
+<dialog id="enlarge" aria-label="Enlarged figure"><form method="dialog"><b id="enlarge-label"></b><button aria-label="Close enlarged image">×</button></form><div class="enlarged-view"><img alt=""></div></dialog>
+<footer><span>© 2026 The Seasoned Place authors</span><span aria-hidden="true">·</span><a href="./?at=live#system">Seasoned Place</a></footer>
+</body>
+</html>

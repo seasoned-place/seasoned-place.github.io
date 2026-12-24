@@ -1,0 +1,97 @@
+/* The same typography and current theme for the control and its open menu. */
+select.pick-source,.pick-button[hidden],.option-panel[hidden] {display:none!important}
+.pick-button {
+  display:inline-flex;align-items:center;justify-content:space-between;gap:14px;
+  max-width:100%;min-width:0;padding:8px 14px;min-height:36px;
+  font:500 .875rem/1.4 Inter,sans-serif;letter-spacing:-.014em;text-align:left;
+  border:1px solid var(--line);border-radius:10px;color:var(--ink);background:var(--bg)
+}
+.pick-button span {white-space:nowrap;text-overflow:ellipsis;overflow:hidden;min-width:0}
+.pick-button:after {
+  content:'';width:7px;height:7px;flex:none;transform:translateY(-2px) rotate(45deg);
+  border:solid currentColor;border-width:0 1.4px 1.4px 0;transition:transform .16s
+}
+.pick-button:hover {background:var(--surface);border-color:var(--muted)}
+.pick-button[aria-expanded=true] {border-color:var(--ink);background:var(--surface)}
+.pick-button[aria-expanded=true]:after {transform:translateY(2px) rotate(225deg)}
+.option-panel {
+  position:fixed;display:flex;flex-direction:column;z-index:4000;
+  background:var(--bg);color:var(--ink);border:1px solid var(--line);
+  box-shadow:0 10px 40px #11182120,0 1px 6px #1118210c;
+  padding:5px;border-radius:13px;font:400 .89rem/1.4 Inter,sans-serif;letter-spacing:-.014em;
+}
+.option-panel input:not([hidden]) {
+  width:calc(100% - 8px);padding:9px 11px;margin:4px 4px 7px;border-radius:8px;
+  color:var(--ink);border:1px solid var(--line);background:var(--surface);font-size:1rem
+}
+.option-panel input:focus-visible {outline:1px solid var(--muted);outline-offset:0}
+.option-panel input::placeholder {color:var(--muted)}
+.option-panel [role=listbox] {position:relative;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.option-panel [role=listbox]:focus-visible {outline-offset:1px;border-radius:8px}
+.option-panel [role=option] {
+  display:flex;gap:9px;align-items:center;min-height:36px;padding:8px 10px;cursor:pointer;
+  overflow-wrap:anywhere;border-radius:8px
+}
+.option-panel [role=option]:is(.pointed,:hover) {background:var(--surface)}
+.option-panel [role=option][aria-selected=true] {font-weight:550;background:var(--surface2)}
+.option-panel [aria-selected=true]:after {
+  content:'';flex:none;width:6px;height:11px;margin:0 5px 3px auto;
+  border:solid currentColor;border-width:0 1.8px 1.8px 0;transform:rotate(45deg)
+}
+.option-panel i {width:9px;height:9px;flex:none;border-radius:3px}
+.option-day,.option-panel p {padding:8px 10px;font-size:.81rem;color:var(--muted)}
+.option-day {font:12px/1.4 Mono,monospace;border-top:1px solid var(--line)}
+.option-day:first-child {border:0}
+.history-nav #visit-picker {font-size:.95rem}
+.history-nav #visit-picker,.focus-row #focus-object-picker {min-width:0}
+.history-panel .quiet-button {flex:none}
+.history-panel .pick-button[aria-label],.transport .pick-button[aria-label] {padding:8px 12px;font-size:.875rem}
+.history-panel .transport {gap:12px;margin:13px 0}
+#visit-event {font-size:.875rem;color:var(--muted);margin-left:auto;text-align:right}
+#visit-count {min-width:9ch;text-align:center}
+.visit-track {position:relative;height:40px;margin-top:3px;display:grid;align-items:center;cursor:ew-resize;touch-action:pan-y;user-select:none}
+.visit-track .visit-strip {height:28px;display:flex;align-items:center;gap:0;pointer-events:none}
+.visit-track .visit-strip i {
+  display:block;flex:1;min-width:0;opacity:.84;height:16px;border-radius:0;
+  box-shadow:inset -1px 0 var(--bg)
+}
+.visit-track .visit-strip i.active {position:relative;height:26px;opacity:1;box-shadow:0 0 0 1px var(--bg),0 0 0 2.5px var(--ink);outline:none;border-radius:2px}
+.visit-track .visit-strip i.active:before {
+  content:'';position:absolute;left:50%;top:-9px;width:8px;height:3px;
+  background:var(--ink);border-radius:2px;transform:translateX(-50%)
+}
+#visit-seek {position:absolute;inset:0;margin:0;pointer-events:none;width:100%;height:100%;opacity:0}
+.visit-track:has(input:focus-visible) {outline:2px solid var(--ink);outline-offset:3px;border-radius:6px}
+.visit-dates {position:relative;height:18px;font:12px/1.5 Mono,monospace;color:var(--muted)}
+.visit-dates span {position:absolute;white-space:nowrap;transform:translateX(-50%)}
+.visit-dates span:first-child {transform:none}
+.visit-dates span:last-child {transform:translateX(-100%)}
+.visit-tip {
+  position:absolute;bottom:calc(100% + 4px);max-width:100%;padding:6px 11px;
+  font-size:.82rem;background:var(--ink);color:var(--bg);border-radius:7px;
+  transform:translateX(-50%);text-align:center;pointer-events:none;z-index:3;width:max-content
+}
+@media (max-width:760px) {
+  .pick-button,.history-panel .pick-button[aria-label],.transport .pick-button[aria-label] {font-size:.82rem;gap:10px;padding-inline:10px}
+  .history-panel .transport {gap:6px}
+  .history-panel .visit-strip i {box-shadow:inset -.5px 0 var(--bg)}
+  .history-panel .visit-strip i.active {box-shadow:0 0 0 1px var(--bg),0 0 0 2px var(--ink)}
+  .focus-row #focus-object-picker {max-width:55%}
+  .history-nav .pick-button span {white-space:normal;line-height:1.32;text-wrap:balance}
+  #visit-event {display:none}
+  .visit-dates {font-size:11px}
+  .visit-dates span:nth-child(even) {display:none}
+  .result-selects label {min-width:0;gap:5px}
+}
+@media(pointer:coarse) {
+  .option-panel [role=option],.pick-button,.visit-track {min-height:44px}
+}
+@media(prefers-reduced-motion:reduce) {.pick-button:after {transition:none}}
+
+/* Use the existing day and event typography as the button's visible face. */
+.sp-stage[data-stage=live] .sp-stepper button.pick-button {
+  position:absolute;inset:0;top:50%;transform:translateY(-50%);height:100%;
+  width:100%;min-height:34px;opacity:0;padding:0
+}
+.sp-stepper label:has(.pick-button:not(:focus-visible)) {outline:none}
+.sp-stepper label:has(.pick-button[aria-expanded=true]) :is(.sp-date,.sp-active) {text-decoration:underline;text-underline-offset:4px}

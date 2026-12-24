@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fafbfc">
+  <script>try{document.documentElement.dataset.theme=localStorage.getItem("seasoned-theme")==="dark"?"dark":"light"}catch{document.documentElement.dataset.theme="light"}</script>
+  <meta name="description" content="Seasoned Place: Benchmarking Spatial Understanding for Seasoned Robots. Explore repeated visits, an object-level SLAM reference system, and real recorded results.">
+  <title>Seasoned Place: Benchmarking Spatial Understanding for Seasoned Robots</title>
+  <link rel="canonical" href="https://seasoned-place.github.io/">
+  <link rel="icon" href="icon.svg?v=4" type="image/svg+xml">
+  <link rel="preload" href="assets/Inter-Regular.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="opening/opening.css">
+  <link rel="preload" href="opening/office.bin" as="fetch" crossorigin>
+  <link rel="preload" href="opening/stills/1-0.webp" as="image">
+  <link rel="stylesheet" href="quality.css">
+  <link rel="stylesheet" href="project.css">
+  <link rel="stylesheet" href="reading.css">
+  <link rel="stylesheet" href="figures.css">
+  <link rel="stylesheet" href="controls.css">
+  <link rel="stylesheet" href="article.css">
+  <link rel="stylesheet" href="research.css">
+  <script>
+    // Keep shared links to the original module panels usable after the split.
+    function openGuide(){
+      if(['#mapper','#matcher-modules','#online','#reconstruction','#semantic-slam','#cross-session-matcher'].includes(location.hash)){
+        location.replace('preseasoned-slam.html'+(location.hash==='#reconstruction'?'#mapper':location.hash));
+      }
+    }
+    openGuide();
+    addEventListener('hashchange',openGuide);
+    document.documentElement.dataset.layout='main';
+  </script>
+  <script type="module" src="reading.js"></script>
+  <script type="module" src="comparisons.js"></script>
+  <script type="module" src="app.js"></script>
+  <script type="module" src="intro.js"></script>
+  <script type="module" src="controls.js"></script>
+  <script type="module">if(new URLSearchParams(location.search).has('edit'))import('./edit.js')</script>
+  <script type="module" src="opening/player.js"></script>
+  <script type="module" src="quality.js"></script>
+  <script type="module" src="evaluation.js"></script>
+</head>
+<body>
+<a class="skip" href="#overview">Skip the introduction</a>
+<header class="site-header">
+  <a class="wordmark" href="#home" aria-label="Seasoned Place home"><img src="assets/seasoned-place-wordmark.svg" alt="Seasoned Place" width="216" height="23"></a>
+  <button id="chapters-toggle" aria-expanded="false" aria-controls="chapters" aria-label="Sections"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+  <nav id="chapters" aria-label="Main navigation">
+    <a href="#overview">Overview</a>
+    <a href="#dataset"><span aria-hidden="true">01</span>Dataset</a>
+    <a href="#benchmark"><span aria-hidden="true">02</span>Benchmark</a>
+    <a href="#system"><span aria-hidden="true">03</span>Preseasoned-SLAM</a>
+    <a href="#results"><span aria-hidden="true">04</span>Benchmark Findings</a>
+  </nav>
+  <div class="header-controls">
+    <button class="theme-toggle" id="theme-toggle" aria-label="Switch to dark theme" aria-pressed="false"><svg class="sun-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg><svg class="moon-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 13A8.5 8.5 0 0 1 11 3.5 8.5 8.5 0 1 0 20.5 13Z"/></svg></button></div>
+</header>
+<main>
+  <section id="home" class="sp-stage" tabindex="-1" aria-label="The first day in the office, then visits through Day 30">
+    <img class="sp-cover" src="opening/stills/1-0.webp" alt="Office on Day 01. Blue marks objects affected by Work." fetchpriority="high">
+  </section>
+  <section class="paper-intro" id="paper">
+    <h1>Seasoned Place: Benchmarking Spatial <br>Understanding for Seasoned Robots</h1>
+    <ul class="authors" aria-label="Authors">
+      <li><a href="http://tentothepowerof3.github.io/" target="_blank" rel="noopener noreferrer">Jonguk Cheon</a><sup>1,*</sup></li>
+      <li><a href="https://jeonghwaheo.github.io/" target="_blank" rel="noopener noreferrer">Jeonghwa Heo</a><sup>1,*</sup></li>
+      <li><a href="https://seokjin0223.github.io/" target="_blank" rel="noopener noreferrer">Seokjin Park</a><sup>1</sup></li>
+      <li><a href="https://scholar.google.com/citations?user=GcEA69UAAAAJ&amp;hl=en" target="_blank" rel="noopener noreferrer">Yeonsoo Park</a><sup>1</sup></li>
+      <li><a href="https://gyeong-rak.github.io/" target="_blank" rel="noopener noreferrer">Gyeongrak Choe</a><sup>1</sup></li>
+      <li><a href="https://scholar.google.com/citations?user=TLQUwIMAAAAJ&amp;hl=ko" target="_blank" rel="noopener noreferrer">H. Jin Kim</a><sup>1</sup></li>
+      <li><a href="https://scholar.google.com/citations?user=7pvJoZoAAAAJ&amp;hl=en" target="_blank" rel="noopener noreferrer">Youngseok Jang</a><sup>2,†</sup></li>
+    </ul>
+    <p class="affiliations"><span><sup>1</sup> Seoul National University</span><span><sup>2</sup> <abbr title="Korea Advanced Institute of Science and Technology">KAIST</abbr></span></p>
+    <p class="author-notes"><span>* Equal contribution</span><span>† Project lead and corresponding author</span></p>
+    <nav class="paper-actions" aria-label="Project links">
+      <a role="link" aria-disabled="true" data-resource="arxiv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9l-6-6Zm0 0v6h6M9 13h6m-6 4h4"/></svg><span>arXiv<small>Coming soon</small></span></a>
+      <a href="#dataset"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5.8" rx="8.3" ry="3.3"/><path d="M3.7 5.8v12.4c0 4.4 16.6 4.4 16.6 0V5.8m0 6.2c0 4.4-16.6 4.4-16.6 0"/></svg>Dataset</a>
+      <a role="link" aria-disabled="true" data-resource="evaluation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6 2 12l6 6m8-12 6 6-6 6M14 4l-4 16"/></svg><span>Task Evaluation Code<small>Coming soon</small></span></a>
+      <a href="preseasoned-slam.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg>Preseasoned-SLAM</a>
+    </nav>
+  </section>
+
+  <section class="chapter" id="overview" aria-labelledby="overview-title">
+    <div class="section">
+      <div class="overview-lead">
+        <h2 id="overview-title">Can robots become <em>seasoned</em> the way we do?</h2>
+        <p>When people live or work in the same place long enough, they become <strong><em>seasoned</em></strong>. People learn where objects belong and how daily activities change their arrangement.</p>
+      </div>
+      <figure class="overview-film">
+        <video class="paper-film" controls muted playsinline preload="none" width="1440" height="810" poster="assets/film/seasoned.webp" src="assets/film/seasoned.mp4" aria-label="A novice and a seasoned robot tidy up after a meeting. Includes narration and onscreen captions." aria-describedby="film-summary"></video>
+        <figcaption id="film-summary" class="sr-only">Two robots face the same room after a meeting. A novice sees where objects are now. A seasoned robot has seen this room many times and knows where each object belongs. Seasoned Place tests what a robot can learn from repeated visits.</figcaption>
+      </figure>
+      <div class="overview-bridge" id="approach">
+        <p><strong>How can we measure spatial understanding for seasoned robots?</strong></p>
+        <p>We recorded repeated visits to two rooms and designed five tasks. Our reference system builds maps and links objects across visits. We then tested how a place’s history, the time of a visit and the events between visits help different methods recognize changes in a familiar room and predict where to find objects that are out of view.</p>
+      </div>
+      <ol class="study-flow" id="contributions" aria-label="How we study this question">
+        <li><a href="#dataset"><span class="flow-index">01</span><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 8 16 2l12 6-12 6L4 8Zm0 7 12 6 12-6M4 22l12 6 12-6"/></svg><strong>Dataset</strong><small>180 visits to two rooms</small></a></li>
+        <li><a href="#benchmark"><span class="flow-index">02</span><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="3" width="22" height="26" rx="3"/><path d="m9 10 2 2 4-4m-6 11 2 2 4-4m3-6h5m-5 9h5"/></svg><strong>Benchmark</strong><small>Five evaluation tasks</small></a></li>
+        <li><a href="#system"><span class="flow-index">03</span><svg viewBox="0 0 32 32" aria-hidden="true"><path d="m7 9 16-4 3 18-17 3-2-17Zm1 0 18 14"/><g fill="var(--bg)"><circle cx="7" cy="9" r="3"/><circle cx="23" cy="5" r="3"/><circle cx="26" cy="23" r="3"/><circle cx="9" cy="26" r="3"/></g></svg><strong>Preseasoned-SLAM</strong><small>Semantic SLAM and cross-session matching</small></a></li>
+        <li><a href="#results"><span class="flow-index">04</span><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 4v24h24M10 23v-7m7 7V6m7 17V11"/></svg><strong>Benchmark Findings</strong><small>History, time and events</small></a></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="chapter" id="dataset" aria-labelledby="dataset-title">
+    <div class="section intro-section">
+      <div class="section-heading">
+        <h2 class="chapter-label" id="dataset-title"><span>01</span>Dataset</h2>
+        <p class="section-lead">We tracked 362 objects across 180 visits to two real rooms. Each visit pairs RGB-D, LiDAR and IMU measurements with a 3D scene, persistent object IDs and 6DoF poses. Event labels connect changes in the room to the activities that caused them.</p>
+      </div>
+      <div class="room-chooser">
+        <h3 id="room-prompt">Choose a room to explore</h3>
+        <div class="room-switch" role="group" aria-labelledby="room-prompt">
+        <button type="button" data-place="office" aria-pressed="true">
+          <img src="assets/observations/office-850-rgb.webp" width="896" height="504" alt="" loading="lazy">
+          <b>Office</b><span>119 sessions <em>251 objects</em></span>
+        </button>
+        <button type="button" data-place="conference" aria-pressed="false">
+          <img src="assets/observations/conference-1075-rgb.webp" width="896" height="504" alt="" loading="lazy">
+          <b>Conference room</b><span>61 sessions <em>111 objects</em></span>
+        </button>
+        </div>
+      </div>
+    <section id="observations" data-view="Observations">
+      <div class="figure-head">
+        <h3>Sensor observations</h3>
+      </div>
+      <p class="figure-intro">Select an object in the RGB image or semantic map to follow it across visits.</p>
+      <div class="observed-pair">
+        <figure><div><img width="896" height="504" hidden alt="RGB observation from the moving camera"><canvas aria-hidden="true"></canvas></div><figcaption>RGB observation <span id="obs-frame"></span></figcaption></figure>
+        <figure><div><img width="896" height="504" hidden alt="Ground-truth instance meshes from the same camera"><canvas aria-hidden="true"></canvas><span id="instance-tag" hidden></span></div><figcaption>Semantic map <span>Color by instance</span></figcaption></figure>
+        <figure class="sensor"><div><canvas id="obs-depth" width="576" height="324" aria-label="Measured depth from the RGB-D camera"></canvas></div><figcaption>Sensor depth <span class="depth-scale">0.5 m <i aria-hidden="true"></i> 6 m</span></figcaption></figure>
+        <figure class="sensor"><div><canvas id="obs-lidar" width="576" height="324" aria-label="LiDAR point cloud in the sensor frame"></canvas></div><figcaption>LiDAR <span>Single sweep</span></figcaption></figure>
+      </div>
+      <div class="transport"><button class="run" id="obs-play" disabled>Play</button><input type="range" min="0" max="326" value="0" id="obs-seek" aria-label="Observation frame" disabled><output id="obs-clock" for="obs-seek"></output></div>
+      <p id="obs-error" role="status" hidden></p>
+    </section>
+    <section id="instance-library" data-view="Instance library">
+      <div class="figure-head"><h3>Instance library</h3></div>
+      <p class="figure-intro">Explore a selection of objects from this room. Rotate a model to inspect its surfaces, then follow the same object across visits.</p>
+      <div class="library">
+        <div class="object-inspector">
+          <div class="spin-stage">
+            <canvas id="object-preview" tabindex="0" aria-label="Selected 3D mesh. Drag or use the arrow keys to rotate."></canvas>
+            <div class="choice mesh-mode" role="group" aria-label="Mesh appearance">
+              <button type="button" data-mesh-mode="texture" aria-pressed="true">Texture</button>
+              <button type="button" data-mesh-mode="geometry" aria-pressed="false">Geometry</button>
+            </div>
+            <div class="mesh-zoom" role="group" aria-label="Mesh zoom">
+              <button id="object-out" type="button" aria-label="Zoom out">−</button>
+              <button id="object-in" type="button" aria-label="Zoom in">+</button>
+            </div>
+            <span id="object-feedback" role="status"></span>
+            <button id="object-reset" class="quiet-button" type="button">Reset view</button>
+            <span class="orbit-note">Drag to rotate<span class="mouse-hint"> · Scroll to zoom · Right-drag to pan</span></span>
+          </div>
+          <div class="object-description">
+            <div><h4 id="selected-name"></h4><p id="selected-meta"></p></div>
+          </div>
+        </div>
+        <div class="library-browser">
+          <div class="library-filter">
+            <label for="library-search" class="sr-only">Search by object label or ID</label>
+            <div class="search-field">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="6.8"/><path d="m15 15 5.5 5.5"/></svg>
+              <input type="search" id="library-search" placeholder="Name or ID" autocomplete="off" disabled>
+            </div>
+          </div>
+          <div class="library-grid" id="library-grid" role="group" aria-label="Choose an object"></div>
+        </div>
+      </div>
+    </section>
+    <section id="event-explorer" data-view="Across visits">
+      <div class="figure-head">
+        <h3>Scene changes across visits</h3>
+      </div>
+      <p class="figure-intro">Drag between recorded visits to see how the layout changes. Motion between visits is interpolated. Select an object to track it.</p>
+      <div class="history-panel">
+        <div class="history-nav"><span class="event-dot"></span><select class="compact-select" id="visit" aria-label="Visit" disabled></select><button id="map-reset" class="quiet-button">Reset view</button></div>
+        <div class="history-stage">
+          <canvas id="event-scene" tabindex="0" aria-label="3D room across visits. Drag or use arrow keys to rotate. Scroll or use plus and minus to zoom. Right-drag or use Shift and the arrow keys to pan. Home resets the view."></canvas>
+          <div id="history-pin" hidden></div>
+          <span id="history-hint">Drag to rotate<span class="mouse-hint"> · Scroll to zoom · Right-drag to pan</span> · Click to select</span>
+          <span id="map-status" role="status">Loading the room…</span>
+        </div>
+        <div class="visit-track">
+          <div class="visit-strip" aria-hidden="true"></div>
+          <input id="visit-seek" aria-label="Session in this room" type="range" min="0" max="118" value="82" disabled>
+          <div class="visit-tip" hidden></div>
+        </div>
+        <div class="visit-dates" aria-hidden="true"></div>
+        <div class="transport"><button id="visit-play" class="run" disabled>Play</button><button id="previous-visit" aria-label="Previous visit">‹</button><output id="visit-count" for="visit-seek"></output><button id="next-visit" aria-label="Next visit">›</button><span id="visit-event"></span></div>
+        <div class="focus-row"><select class="compact-select" id="focus-object" aria-label="Track an instance" disabled></select><span id="object-state" role="status"></span><a class="text-link" id="event-inspect" href="#instance-library">Inspect mesh</a><button id="next-change" class="pill">Next event →</button></div>
+      </div>
+    </section>
+    </div>
+    <section class="section quality-section" data-view="Ground truth" id="quality" aria-labelledby="quality-title">
+      <div class="figure-head"><h3 id="quality-title">Annotation alignment</h3></div>
+      <p class="figure-intro" id="quality-context">Drag either divider to compare object boundaries in color and depth.</p>
+      <div id="quality-rows"></div>
+    </section>
+  </section>
+
+  <section class="chapter" id="benchmark" aria-labelledby="benchmark-title">
+    <div class="section tasks-section" id="tasks">
+    <div class="section-heading">
+      <h2 class="chapter-label" id="benchmark-title"><span>02</span>Benchmark</h2>
+      <p class="section-lead"><strong>Conventional tasks</strong> (CT1 and CT2) map each visit and match objects across visits to build a history of the place. <strong>Seasoned tasks</strong> (ST1, ST2 and ST3) then test how a robot can use that history.</p>
+    </div>
+    <figure class="task-pipeline">
+      <figcaption>
+        <nav aria-label="Explore the five tasks in Figure 4">
+          <div class="pipeline-start">
+            <a href="#task-ct1"><b>CT1</b><span>Semantic SLAM and mapping</span></a>
+            <span aria-hidden="true">→</span>
+            <a href="#task-ct2"><b>CT2</b><span>Cross-session change</span></a>
+          </div>
+          <span class="pipeline-history">Place history</span>
+          <div class="pipeline-end">
+            <a href="#task-st1"><b>ST1</b><span>Seasoned SLAM and mapping</span></a>
+            <a href="#task-st2"><b>ST2</b><span>Seasoned prediction</span></a>
+            <a href="#task-st3"><b>ST3</b><span>Seasoned retrodiction</span></a>
+          </div>
+        </nav>
+      </figcaption>
+      <button class="pipeline-image" aria-label="Enlarge Figure 4 from the paper" data-zoom="Figure 4 · The five tasks">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><path d="M10 7v6M7 10h6m2 2 6 6"/></svg>
+        <img loading="lazy" src="assets/tasks/figure4.svg" alt="Figure 4. Semantic SLAM and mapping (CT1) produces a map for each visit. CT2 links objects across these maps. With these maps and earlier events, ST1 maps a new visit, ST2 completes a partial map and ST3 infers the missing events." width="495" height="164">
+      </button>
+    </figure>
+    <section id="conventional-tasks" class="task-browser" aria-labelledby="ct-title">
+      <div class="part-heading"><h3 id="ct-title">Conventional tasks</h3></div>
+      <div class="tabs task-tabs" role="tablist" aria-labelledby="ct-title">
+        <button id="task-ct1" role="tab" aria-selected="true" aria-controls="ct-panel" data-task="ct1"><span>CT1</span> Semantic SLAM and mapping</button>
+        <button id="task-ct2" role="tab" aria-selected="false" aria-controls="ct-panel" tabindex="-1" data-task="ct2"><span>CT2</span> Cross-session change</button>
+      </div>
+      <div id="ct-panel" role="tabpanel" aria-labelledby="task-ct1" tabindex="0">
+        <div class="task-diagram">
+          <figure><div class="task-frame input-image"></div><figcaption><strong>Input</strong><p class="task-input"></p></figcaption></figure>
+          <div class="task-operation" aria-hidden="true"><span class="task-category"></span><svg viewBox="0 0 76 16"><path d="M0 7h60V1l16 7-16 7V9H0Z"/></svg><span class="task-verb"></span></div>
+          <figure><div class="task-frame output-image"></div><figcaption><strong>Output</strong><p class="task-output"></p></figcaption></figure>
+        </div>
+      </div>
+    </section>
+    <section id="seasoned-tasks" class="task-browser" aria-labelledby="st-title">
+      <div class="part-heading"><h3 id="st-title">Seasoned tasks</h3></div>
+      <div class="tabs task-tabs" role="tablist" aria-labelledby="st-title">
+        <button id="task-st1" role="tab" aria-selected="true" aria-controls="st-panel" data-task="st1"><span>ST1</span> Seasoned SLAM and mapping</button>
+        <button id="task-st2" role="tab" aria-selected="false" aria-controls="st-panel" tabindex="-1" data-task="st2"><span>ST2</span> Seasoned prediction</button>
+        <button id="task-st3" role="tab" aria-selected="false" aria-controls="st-panel" tabindex="-1" data-task="st3"><span>ST3</span> Seasoned retrodiction</button>
+      </div>
+      <div id="st-panel" role="tabpanel" aria-labelledby="task-st1" tabindex="0">
+        <div class="task-diagram">
+          <figure><div class="task-frame input-image"></div><figcaption><strong>Input</strong><p class="task-input"></p></figcaption></figure>
+          <div class="task-operation" aria-hidden="true"><span class="task-category"></span><svg viewBox="0 0 76 16"><path d="M0 7h60V1l16 7-16 7V9H0Z"/></svg><span class="task-verb"></span></div>
+          <figure><div class="task-frame output-image"></div><figcaption><strong>Output</strong><p class="task-output"></p></figcaption></figure>
+        </div>
+      </div>
+    </section>
+    </div>
+  </section>
+
+  <section class="section chapter system-section" id="system" aria-labelledby="system-title">
+    <div class="section-heading">
+      <h2 class="chapter-label" id="system-title"><span>03</span>Preseasoned-SLAM</h2>
+      <p class="section-lead">Preseasoned-SLAM is our reference system for the two conventional tasks. Semantic SLAM estimates the camera trajectory and builds a semantic object map online for each session (CT1). The cross-session matcher finds object correspondences and estimates the scene delta between two sessions (CT2). We chose the prefix <em>Pre-</em> because these maps and matches help build a history of the place before a robot tackles the seasoned tasks.</p>
+      <a class="system-link" href="preseasoned-slam.html">Explore the method and code <span aria-hidden="true">↗</span></a>
+    </div>
+    <section class="demo-section" id="session-mapper">
+      <div class="part-heading"><h3><span>Component 1</span> Semantic SLAM</h3><p>The semantic SLAM component builds a 3D map of object instances. It estimates the camera trajectory as frames arrive or uses a supplied trajectory.</p></div>
+      <div class="mapping-film">
+        <div class="figure-head">
+          <h4>Online semantic SLAM</h4>
+          <div class="choice" role="group" aria-label="Online semantic SLAM video">
+            <button data-film="office" aria-pressed="true">Office</button>
+            <button data-film="conference" aria-pressed="false">Conference room</button>
+          </div>
+        </div>
+        <video class="paper-film" controls muted playsinline loop preload="none" width="1800" height="800" poster="assets/film/office.webp" src="assets/film/office.mp4" aria-label="Camera frames and instance masks alongside the estimated trajectory and growing object map" aria-describedby="movie-source"></video>
+        <p class="figure-note"><span id="movie-source" aria-live="polite">Office · Day 08 · Experiment</span><span>4× playback</span></p>
+      </div>
+    </section>
+    <section class="demo-section" id="session-matcher">
+      <div class="part-heading"><h3><span>Component 2</span> Cross-session matcher</h3><p>The matching component links instances of the same object across two session maps. It identifies objects that appeared or disappeared and estimates the 6DoF motion of each object that moved.</p></div>
+    <div class="system-part" id="matching">
+      <div class="figure-head"><h4>Object correspondences</h4><span class="run-source">Office · Day 08</span></div>
+      <p class="figure-intro">Drag to rotate both maps, scroll to zoom or right-drag to pan. Select a line to see the match in both camera views.</p>
+      <div class="pair-demo">
+        <div class="pair-scene">
+          <canvas id="match-clouds" aria-hidden="true"></canvas>
+          <canvas id="match-lines" tabindex="0" aria-label="Work and Meeting maps. Drag or use arrows to rotate. Scroll to zoom. Right-drag or use Shift and the arrow keys to pan. Brackets select the previous or next link. Home resets the view."></canvas>
+          <span class="pair-tag"><i></i>Work</span><span class="pair-tag"><i></i>Meeting</span>
+          <button class="quiet-button" id="match-reset">Reset view</button>
+        </div>
+        <div class="pair-data">
+          <div class="pair-photos">
+            <figure><img id="match-a" alt="Object in the work session" width="640" height="360" loading="lazy"><figcaption>Work <span></span></figcaption></figure>
+            <figure><img id="match-b" alt="Object in the meeting session" width="640" height="360" loading="lazy"><figcaption>Meeting <span></span></figcaption></figure>
+          </div>
+          <div class="pair-info" aria-live="polite"></div>
+          <div class="pair-browse"><button id="prev-link" aria-label="Previous match">‹</button><span id="pair-index"></span><button id="next-link" aria-label="Next match">›</button></div>
+        </div>
+      </div>
+      <div class="transport"><button class="run" id="links-play" disabled>Replay</button><input type="range" id="links-seek" disabled min="0" max="109" value="109" aria-label="Reveal predicted matches"><output id="links-clock" for="links-seek"></output></div>
+      <div class="pair-verdict">
+        <p id="match-reason" aria-live="polite"></p>
+        <button type="button" class="text-link" id="next-fp" disabled>Next false positive →</button>
+      </div>
+      <p class="figure-note" id="pair-status" role="status">Loading the two recorded maps…</p>
+    </div>
+    </section>
+  </section>
+
+  <section class="chapter" id="results" aria-labelledby="results-title">
+    <div class="section results-section">
+      <div class="section-heading">
+        <h2 class="chapter-label" id="results-title"><span>04</span>Benchmark Findings</h2>
+        <p class="section-lead">We evaluate how well methods map a room and match objects across visits. For the seasoned tasks, each method receives a ground-truth history of the room. We test how it uses that history to recognize changes, locate unseen objects and infer past events.</p>
+      </div>
+      <section class="result-group" id="conventional-results">
+        <div class="part-heading"><h3>Conventional Task Results</h3><p>We compare Preseasoned-SLAM with other methods on CT1 (Semantic SLAM and mapping) and CT2 (Cross-session change).</p></div>
+        <div class="tabs outcome-tabs" role="tablist" aria-label="Conventional task results">
+          <button role="tab" id="eval-ct1" aria-controls="ct1-results" aria-selected="true"><span>CT1</span> Semantic SLAM and mapping</button>
+          <button role="tab" id="eval-ct2" aria-controls="ct2-results" aria-selected="false" tabindex="-1"><span>CT2</span> Cross-session change</button>
+        </div>
+      <section id="ct1-results" role="tabpanel" aria-labelledby="eval-ct1" tabindex="0" class="task-outcome ct1-results">
+        <h4 class="result-kind"><span>Quantitative</span>Instance F1</h4>
+        <p class="figure-intro">Compare six methods in two rooms and on two scenes each from ScanNet++ and Replica. In the SLAM settings, Preseasoned-SLAM estimates its own trajectory and the other methods use ORB-SLAM3.</p>
+        <div class="results-toolbar"><div class="segmented" id="dataset-buttons" aria-label="Results dataset"><button data-result="office" aria-pressed="true">Office</button><button data-result="conference" aria-pressed="false">Conference room</button><button data-result="scannet" aria-pressed="false">ScanNet++</button><button data-result="replica" aria-pressed="false">Replica</button></div><div class="result-selects"><label>Setting<select id="result-setting"><option value="online">Online SLAM</option><option value="offline">Offline SLAM</option><option value="mapping">Mapping</option></select></label><label>IoU<select id="result-iou"><option value="0">0.25</option><option value="1">0.50</option></select></label></div></div>
+    <div class="results-body"><div class="result-emphasis"><span class="tiny-label system-name">Instance F1 · Preseasoned-SLAM</span><strong id="our-score">0.630</strong><p id="result-explanation">The highest instance F1 among the compared methods on the office benchmark.</p><span class="result-context" id="result-context">Estimated camera trajectories · office</span></div><div class="bar-chart" id="bar-chart" role="img" aria-label="Instance F1 comparison"></div></div>
+        <div class="qualitative" id="map-comparison">
+          <div class="figure-head"><h4 class="result-kind"><span>Qualitative</span>Reconstructed object maps</h4>
+            <div class="choice" role="group" aria-label="Reconstructed map dataset"><button data-map-room="office" aria-pressed="true">Office</button><button data-map-room="conference" aria-pressed="false">Conference room</button><button data-map-room="scannet" aria-pressed="false">ScanNet++</button><button data-map-room="replica" aria-pressed="false">Replica</button></div>
+          </div>
+          <p class="figure-intro">These maps use ground-truth camera poses. Drag to rotate, scroll to zoom or right-drag to pan all seven maps together. Click a panel to enlarge it.</p>
+          <div class="cloud-tools"><span id="map-source"></span>
+            <div><button id="maps-out" aria-label="Zoom all maps out">−</button><button id="maps-in" aria-label="Zoom all maps in">+</button><button id="maps-reset">Paper view</button></div>
+          </div>
+          <div class="cloud-grid" id="map-examples"></div>
+          <dialog id="paper-pair" aria-labelledby="pair-heading">
+            <div class="figure-head"><h4 id="pair-heading"></h4><button type="button" aria-label="Close comparison">×</button></div>
+            <div class="map-pair-images"></div>
+          </dialog>
+          <p class="figure-note" id="ct1-caption" aria-live="polite"></p>
+        </div>
+      </section>
+      <section id="ct2-results" role="tabpanel" aria-labelledby="eval-ct2" tabindex="0" class="task-outcome study" hidden>
+        <h4 class="result-kind"><span>Quantitative</span>Matching and change detection</h4>
+        <p class="figure-intro">Compare object correspondences, changes and estimated motion across pairs of visits.</p>
+        <div class="results-toolbar">
+          <div class="segmented" role="group" aria-label="Matching results by room"><button data-match-room="0" aria-pressed="true">Office</button><button data-match-room="1" aria-pressed="false">Conference room</button></div>
+          <div class="result-selects"><label>Metric <select id="match-metric"><option value="3">Matching F1</option><option value="1">Precision</option><option value="2">Recall</option><option value="7">All changes</option><option value="4">Added</option><option value="5">Removed</option><option value="6">Moved</option><option value="8">Motion @10</option><option value="9">Motion @20</option></select></label></div>
+        </div>
+        <div class="results-body"><div class="result-emphasis">
+          <span class="tiny-label system-name" id="match-label"></span>
+          <strong id="match-score"></strong><p id="match-about"></p>
+          <span class="result-context" id="match-scope"></span>
+        </div><div class="bar-chart" id="ct2-chart"></div></div>
+        <div class="qualitative">
+          <div class="figure-head"><h4 class="result-kind"><span>Qualitative</span>Predicted matches</h4><span class="run-source">Office · Day 10 · Meeting → Meal</span></div>
+          <div class="plot-options"><label>Compare with <select class="compact-select" id="ct2-method"><option value="scenediff">SceneDiff</option><option value="khronos">Khronos</option><option value="react">REACT</option><option value="glasses" selected>Glasses</option><option value="living">Living Scenes</option></select></label>
+            <div class="choice" role="group" aria-label="Visible match outcomes"><button data-links="0" aria-pressed="true">All links</button><button data-links="1" aria-pressed="false">Correct</button><button data-links="2" aria-pressed="false">Incorrect</button></div>
+          </div>
+          <div class="links-grid">
+            <div id="match-examples"></div>
+            <div class="link-key"><h5>One pair of visits</h5>
+              <p>Lines connect predicted matches from the meeting (top) to the meal (bottom). Both maps use estimated poses.</p>
+              <p id="ct2-source"></p>
+              <span class="correct">Correct</span><span class="incorrect">Incorrect</span><span class="unscored">Unscored</span>
+              <p id="match-finding" aria-live="polite"></p>
+            </div>
+          </div>
+        </div>
+      </section>
+      </section>
+      <section class="result-group" id="seasoned-results">
+        <div class="part-heading"><h3>Seasoned Task Results</h3><p>In 18 pairs of visits, events occur at their usual times, following patterns in the room’s history. To simulate events at unexpected times, we give 24 later pairs the timestamps of other pairs with different events. Each pair keeps its original maps, events and history.</p></div>
+        <div class="tabs outcome-tabs" role="tablist" aria-label="Seasoned task results">
+          <button role="tab" id="eval-st1" aria-controls="st1-results" aria-selected="true"><span>ST1</span> Seasoned SLAM and mapping</button>
+          <button role="tab" id="eval-st2" aria-controls="context-results" aria-selected="false" tabindex="-1"><span>ST2</span> Seasoned prediction</button>
+          <button role="tab" id="eval-st3" aria-controls="st3-results" aria-selected="false" tabindex="-1"><span>ST3</span> Seasoned retrodiction</button>
+        </div>
+        <section id="st1-results" role="tabpanel" aria-labelledby="eval-st1" tabindex="0" class="task-outcome study">
+          <h4 class="result-kind"><span>Quantitative</span>Change classification</h4>
+          <p class="figure-intro">Can the robot tell which objects moved, appeared or disappeared? We measure accuracy on changed objects with ground-truth camera poses.</p>
+          <div class="score-pair" data-scores="st1"></div>
+        </section>
+        <section id="context-results" role="tabpanel" aria-labelledby="eval-st2" tabindex="0" class="task-outcome study" hidden>
+          <h4 class="result-kind"><span>Quantitative</span>Unseen object location</h4>
+          <p class="figure-intro">A language model predicts the support, container or absence of each unseen object. We score only queries whose answer changed.</p>
+          <div class="score-pair" data-scores="st2"></div>
+        </section>
+        <section id="st3-results" role="tabpanel" aria-labelledby="eval-st3" tabindex="0" class="task-outcome study" hidden>
+          <h4 class="result-kind"><span>Quantitative</span>Intervening event types</h4>
+          <p class="figure-intro">A language model infers the events between two visits. Only earlier visits carry event labels. We score the set of event types with F1.</p>
+          <div class="score-pair" data-scores="st3"></div>
+        </section>
+      </section>
+      <aside class="finding" id="history-results" aria-labelledby="finding-question">
+        <h3 id="finding-question">What the results tell us</h3>
+        <p><strong>History reveals how a place changes. Time helps predict familiar routines. Events matter when those routines no longer follow the clock.</strong></p>
+      </aside>
+    </div>
+  </section>
+
+  <aside class="section use-section" id="resources" aria-labelledby="use-title">
+    <h2 class="end-title" id="use-title">Build on it</h2>
+    <div class="use-columns">
+      <div>
+        <h3>Benchmark research</h3>
+        <p>Use <strong>one visit</strong> to compare a method’s 3D object map and estimated camera trajectory with ground truth.</p>
+        <p>Across <strong>two visits</strong>, score object matches and measure errors in each object’s estimated translation and rotation.</p>
+        <p>Provide <strong>the room’s history</strong> to test whether a model can preserve object IDs, predict where unseen objects are and infer which events occurred between visits.</p>
+        <div class="use-links"><a href="https://huggingface.co/datasets/Y-Jang/seasoned-place" target="_blank" rel="noopener noreferrer" aria-label="Dataset on Hugging Face">Dataset</a><a role="link" aria-disabled="true" data-resource="evaluation"><span>Task Evaluation Code<small>Coming soon</small></span></a></div>
+      </div>
+      <div>
+        <h3>Robotics applications</h3>
+        <p>Use Preseasoned-SLAM to <strong>map a room</strong> online. It tracks the camera and builds a 3D semantic map as RGB-D frames arrive.</p>
+        <p><strong>Track changes</strong> by matching objects across visits. Identify which objects moved, appeared or disappeared.</p>
+        <p><strong>Run robot simulations</strong> by loading the room and object meshes into a physics engine and placing each object at its recorded pose.</p>
+        <div class="use-links"><a href="preseasoned-slam.html">Preseasoned-SLAM</a></div>
+      </div>
+      <div>
+        <h3>Real2Sim evaluation</h3>
+        <p>Reconstruct a room from one visit. Use complete meshes to check <strong>object shape</strong>, including surfaces the camera missed.</p>
+        <p>To assess <strong>appearance</strong>, compare isolated renders of each object with the dataset’s photos taken from the same viewpoints.</p>
+        <p>Test <strong>rearrangement</strong> by moving or removing objects in the reconstruction to match another visit. Compare newly exposed object surfaces and background with that visit’s RGB-D images.</p>
+        <div class="use-links"><a href="https://huggingface.co/datasets/Y-Jang/seasoned-place" target="_blank" rel="noopener noreferrer" aria-label="Dataset on Hugging Face">Dataset</a></div>
+      </div>
+    </div>
+  </aside>
+  <section class="section citation" id="citation" aria-labelledby="citation-title">
+    <h2 class="end-title" id="citation-title">Citation</h2>
+    <div class="citation-head">
+      <p>Provisional BibTeX for the unpublished manuscript.</p>
+      <div><button class="quiet-button" id="copy-bibtex">Copy BibTeX</button></div>
+    </div>
+    <pre><code id="bibtex">@unpublished{cheon2026seasonedplace,
+  title  = {{Seasoned Place}: Benchmarking Spatial Understanding for Seasoned Robots},
+  author = {Cheon, Jonguk and Heo, Jeonghwa and Park, Seokjin and Park, Yeonsoo and
+            Choe, Gyeongrak and Kim, H. Jin and Jang, Youngseok},
+  year   = {2026},
+  note   = {Manuscript in preparation}
+}</code></pre>
+  </section>
+</main>
+<footer><span>© 2026 The Seasoned Place authors</span><span aria-hidden="true">·</span><a href="#home">Seasoned Place ↑</a></footer>
+<dialog id="enlarge" aria-label="Enlarged comparison"><form method="dialog"><b id="enlarge-label"></b><button aria-label="Close enlarged image">×</button></form><div class="enlarged-view"><img alt=""></div></dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<noscript><div class="noscript-note">The interactive 3D demos need JavaScript. The project description and citation remain available above.</div></noscript>
+</body>
+</html>
