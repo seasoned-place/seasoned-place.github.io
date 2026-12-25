@@ -23,7 +23,7 @@ export function bindViewport(canvas,state,{
   change,rotate,tap,enabled=()=>true,bounds=()=>canvas.getBoundingClientRect(),minZoom=.6
 }){
   let drag=null;
-  canvas.addEventListener('wheel',e=>{
+  function wheel(e){
     if(!enabled(e)||e.ctrlKey||e.metaKey||!e.deltaY||!e.cancelable)return;
     const box=bounds();
     if(!box.width||!box.height)return;
@@ -33,7 +33,21 @@ export function bindViewport(canvas,state,{
         (e.clientY-box.top)/box.height-.5,minZoom))return;
     e.preventDefault();
     change();
-  },{passive:false});
+  }
+  // Keep normal page scrolling until a deliberate click inside this viewer.
+  function enableWheel(){
+    canvas.focus({preventScroll:true});
+    canvas.dataset.wheelZoom='';
+    canvas.addEventListener('wheel',wheel,{passive:false});
+    window.addEventListener('blur',releaseWheel);
+  }
+  function releaseWheel(){
+    delete canvas.dataset.wheelZoom;
+    canvas.removeEventListener('wheel',wheel);
+    window.removeEventListener('blur',releaseWheel);
+  }
+  canvas.addEventListener('pointerleave',releaseWheel);
+  canvas.addEventListener('blur',releaseWheel);
   canvas.addEventListener('contextmenu',e=>{
     if(drag?.pan||enabled(e))e.preventDefault();
   });
@@ -52,7 +66,7 @@ export function bindViewport(canvas,state,{
     if(!drag||drag.id!==e.pointerId)return;
     const x=e.clientX-drag.x,y=e.clientY-drag.y;
     if(!x&&!y)return;
-    if(!drag.pan&&tap&&!drag.moved&&Math.hypot(x,y)<5)return;
+    if(!drag.pan&&!drag.moved&&Math.hypot(x,y)<5)return;
     if(drag.pan){
       const box=bounds();
       if(!box.width||!box.height)return;
@@ -72,11 +86,15 @@ export function bindViewport(canvas,state,{
     move(e);
     const select=!drag.pan&&!drag.moved&&e.button===0;
     cancel(e);
-    if(select)tap?.(e);
+    if(select){
+      if(e.pointerType==='mouse')enableWheel();
+      tap?.(e);
+    }
   });
   for(const type of ['pointercancel','lostpointercapture'])canvas.addEventListener(type,cancel);
   canvas.addEventListener('keydown',e=>{
     if(e.target!==canvas||e.ctrlKey||e.metaKey||e.altKey||!enabled(e))return;
+    if(e.key==='Escape'){releaseWheel();return;}
     const offset={ArrowLeft:[-.05,0],ArrowRight:[.05,0],ArrowUp:[0,-.05],ArrowDown:[0,.05]}[e.key];
     if(e.shiftKey&&offset)pan(state,state.panX+offset[0],state.panY+offset[1]);
     else if(['+','=','-'].includes(e.key))zoomAt(state,state.zoom*(e.key==='-'?1/1.2:1.2),0,0,minZoom);

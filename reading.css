@@ -63,8 +63,9 @@ main .result-emphasis>strong {font-size:2.85rem}
 main .result-emphasis p {font-size:.965rem}
 main .result-context {font-size:.85rem}
 main .figure-picker[hidden],main [data-view][hidden] {display:none!important}
-.figure-picker,.citation-head,.citation-head>div,.layout-preview {display:flex;gap:12px;align-items:center;flex-wrap:wrap}
-.citation-head {margin:16px 0;justify-content:space-between}
+.figure-picker,.citation-head,.layout-preview {display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.citation-head {margin-bottom:16px}
+.citation-head .end-title {flex:1;margin:0}
 .figure-picker {gap:5px;font-size:.89rem}
 .figure-picker button,.layout-preview button {color:var(--muted);padding:6px 13px;border-radius:7px;background:none;line-height:1.5}
 .figure-picker button:hover,.layout-preview button:hover {background:var(--surface)}
@@ -74,11 +75,11 @@ main .use-columns h3 {font-size:1.08rem;line-height:1.45}
 main .use-columns small {color:var(--muted);font-size:.76rem;letter-spacing:0;font-weight:400;margin-left:5px}
 main .use-columns p {font-size:.96rem;line-height:1.62;margin-top:10px}
 main .citation {padding-top:28px;padding-bottom:42px}
-.citation-head {color:var(--muted);font-size:.94rem}
-.citation-head>div {gap:18px}
-.citation-head a {font-size:.875rem;text-decoration:underline;text-underline-offset:3px}
 .citation pre {padding:19px 24px;background:var(--surface);border-radius:9px;margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
 .citation code {font:14px/1.65 Mono,monospace;color:var(--body-copy)}
+@media(max-width:900px) {
+  .citation pre {white-space:pre-line;line-height:1.35}
+}
 footer {padding:22px 0 36px;justify-content:center;flex-direction:row;align-items:center;gap:9px;color:var(--muted);font-size:.85rem;flex-wrap:wrap}
 footer a:hover {text-decoration:underline}
 .layout-preview {
@@ -163,7 +164,6 @@ main .chapter.tabbed .section-heading {margin-bottom:20px}
 }
 @media(max-width:450px) {
   .paper-actions a {font-size:.77rem;padding-inline:10px}
-  .paper-actions svg {display:none}
   .paper-actions {width:100%;grid-template-columns:auto auto}
 }
 @media(max-width:410px) {
@@ -172,7 +172,6 @@ main .chapter.tabbed .section-heading {margin-bottom:20px}
 }
 @media(max-width:385px) {
   .paper-actions a {font-size:.738rem;padding-inline:8px;gap:4px}
-  .paper-actions svg {display:none}
 }
 @media(max-width:345px) {
   .paper-actions a {font-size:.702rem;letter-spacing:-.018em;padding-inline:6px}

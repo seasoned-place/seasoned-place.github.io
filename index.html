@@ -75,9 +75,9 @@
     <p class="affiliations"><span><sup>1</sup> Seoul National University</span><span><sup>2</sup> <abbr title="Korea Advanced Institute of Science and Technology">KAIST</abbr></span></p>
     <p class="author-notes"><span>* Equal contribution</span><span>† Project lead and corresponding author</span></p>
     <nav class="paper-actions" aria-label="Project links">
-      <a role="link" aria-disabled="true" data-resource="arxiv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9l-6-6Zm0 0v6h6M9 13h6m-6 4h4"/></svg><span>arXiv<small>Coming soon</small></span></a>
-      <a href="#dataset"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5.8" rx="8.3" ry="3.3"/><path d="M3.7 5.8v12.4c0 4.4 16.6 4.4 16.6 0V5.8m0 6.2c0 4.4-16.6 4.4-16.6 0"/></svg>Dataset</a>
-      <a role="link" aria-disabled="true" data-resource="evaluation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6 2 12l6 6m8-12 6 6-6 6M14 4l-4 16"/></svg><span>Task Evaluation Code<small>Coming soon</small></span></a>
+      <a href="https://arxiv.org/abs/2612.41439" target="_blank" rel="noopener noreferrer" data-resource="arxiv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9l-6-6Zm0 0v6h6M9 13h6m-6 4h4"/></svg>arXiv</a>
+      <a href="https://huggingface.co/datasets/Y-Jang/seasoned-place" target="_blank" rel="noopener noreferrer" aria-label="Dataset on Hugging Face"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5.8" rx="8.3" ry="3.3"/><path d="M3.7 5.8v12.4c0 4.4 16.6 4.4 16.6 0V5.8m0 6.2c0 4.4-16.6 4.4-16.6 0"/></svg>Dataset</a>
+      <a href="https://github.com/JeonghwaHeo/seasoned-place" target="_blank" rel="noopener noreferrer" data-resource="evaluation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6 2 12l6 6m8-12 6 6-6 6M14 4l-4 16"/></svg>Task Evaluation Code</a>
       <a href="preseasoned-slam.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg>Preseasoned-SLAM</a>
     </nav>
   </section>
@@ -155,7 +155,7 @@
             </div>
             <span id="object-feedback" role="status"></span>
             <button id="object-reset" class="quiet-button" type="button">Reset view</button>
-            <span class="orbit-note">Drag to rotate<span class="mouse-hint"> · Scroll to zoom · Right-drag to pan</span></span>
+            <span class="orbit-note">Drag to rotate<span class="mouse-hint"> · Click then scroll to zoom · Right-drag to pan</span></span>
           </div>
           <div class="object-description">
             <div><h4 id="selected-name"></h4><p id="selected-meta"></p></div>
@@ -181,9 +181,9 @@
       <div class="history-panel">
         <div class="history-nav"><span class="event-dot"></span><select class="compact-select" id="visit" aria-label="Visit" disabled></select><button id="map-reset" class="quiet-button">Reset view</button></div>
         <div class="history-stage">
-          <canvas id="event-scene" tabindex="0" aria-label="3D room across visits. Drag or use arrow keys to rotate. Scroll or use plus and minus to zoom. Right-drag or use Shift and the arrow keys to pan. Home resets the view."></canvas>
+          <canvas id="event-scene" tabindex="0" aria-label="3D room across visits. Drag or use arrow keys to rotate. Click then scroll to zoom, or use plus and minus. Escape stops wheel zoom. Right-drag or use Shift and the arrow keys to pan. Home resets the view."></canvas>
           <div id="history-pin" hidden></div>
-          <span id="history-hint">Drag to rotate<span class="mouse-hint"> · Scroll to zoom · Right-drag to pan</span> · Click to select</span>
+          <span id="history-hint">Drag to rotate<span class="mouse-hint"> · Click then scroll to zoom · Right-drag to pan</span> · Click to select</span>
           <span id="map-status" role="status">Loading the room…</span>
         </div>
         <div class="visit-track">
@@ -287,11 +287,11 @@
       <div class="part-heading"><h3><span>Component 2</span> Cross-session matcher</h3><p>The matching component links instances of the same object across two session maps. It identifies objects that appeared or disappeared and estimates the 6DoF motion of each object that moved.</p></div>
     <div class="system-part" id="matching">
       <div class="figure-head"><h4>Object correspondences</h4><span class="run-source">Office · Day 08</span></div>
-      <p class="figure-intro">Drag to rotate both maps, scroll to zoom or right-drag to pan. Select a line to see the match in both camera views.</p>
+      <p class="figure-intro">Drag to rotate both maps or right-drag to pan. Click a map, then scroll to zoom. Select a line to see the match in both camera views.</p>
       <div class="pair-demo">
         <div class="pair-scene">
           <canvas id="match-clouds" aria-hidden="true"></canvas>
-          <canvas id="match-lines" tabindex="0" aria-label="Work and Meeting maps. Drag or use arrows to rotate. Scroll to zoom. Right-drag or use Shift and the arrow keys to pan. Brackets select the previous or next link. Home resets the view."></canvas>
+          <canvas id="match-lines" tabindex="0" aria-label="Work and Meeting maps. Drag or use arrows to rotate. Click then scroll to zoom, or use plus and minus. Escape stops wheel zoom. Right-drag or use Shift and the arrow keys to pan. Brackets select the previous or next link. Home resets the view."></canvas>
           <span class="pair-tag"><i></i>Work</span><span class="pair-tag"><i></i>Meeting</span>
           <button class="quiet-button" id="match-reset">Reset view</button>
         </div>
@@ -331,7 +331,7 @@
           <div class="figure-head"><h4 class="result-kind"><span>Qualitative</span>Reconstructed object maps</h4>
             <div class="choice" role="group" aria-label="Reconstructed map dataset"><button data-map-room="office" aria-pressed="true">Office</button><button data-map-room="conference" aria-pressed="false">Conference room</button><button data-map-room="scannet" aria-pressed="false">ScanNet++</button><button data-map-room="replica" aria-pressed="false">Replica</button></div>
           </div>
-          <p class="figure-intro">These maps use ground-truth camera poses. Drag to rotate, scroll to zoom or right-drag to pan all seven maps together. Click a panel to enlarge it.</p>
+          <p class="figure-intro">These maps use ground-truth camera poses. Drag to rotate all seven maps or right-drag to pan. Click a map, then scroll to zoom. Select a caption to open the paper figures.</p>
           <div class="cloud-tools"><span id="map-source"></span>
             <div><button id="maps-out" aria-label="Zoom all maps out">−</button><button id="maps-in" aria-label="Zoom all maps in">+</button><button id="maps-reset">Paper view</button></div>
           </div>
@@ -410,7 +410,7 @@
         <p>Use <strong>one visit</strong> to compare a method’s 3D object map and estimated camera trajectory with ground truth.</p>
         <p>Across <strong>two visits</strong>, score object matches and measure errors in each object’s estimated translation and rotation.</p>
         <p>Provide <strong>the room’s history</strong> to test whether a model can preserve object IDs, predict where unseen objects are and infer which events occurred between visits.</p>
-        <div class="use-links"><a href="https://huggingface.co/datasets/Y-Jang/seasoned-place" target="_blank" rel="noopener noreferrer" aria-label="Dataset on Hugging Face">Dataset</a><a role="link" aria-disabled="true" data-resource="evaluation"><span>Task Evaluation Code<small>Coming soon</small></span></a></div>
+        <div class="use-links"><a href="https://huggingface.co/datasets/Y-Jang/seasoned-place" target="_blank" rel="noopener noreferrer" aria-label="Dataset on Hugging Face">Dataset</a><a href="https://github.com/JeonghwaHeo/seasoned-place" target="_blank" rel="noopener noreferrer" data-resource="evaluation">Task Evaluation Code</a></div>
       </div>
       <div>
         <h3>Robotics applications</h3>
@@ -429,17 +429,19 @@
     </div>
   </aside>
   <section class="section citation" id="citation" aria-labelledby="citation-title">
-    <h2 class="end-title" id="citation-title">Citation</h2>
     <div class="citation-head">
-      <p>Provisional BibTeX for the unpublished manuscript.</p>
-      <div><button class="quiet-button" id="copy-bibtex">Copy BibTeX</button></div>
+      <h2 class="end-title" id="citation-title">Citation</h2>
+      <button class="quiet-button" id="copy-bibtex">Copy BibTeX</button>
     </div>
-    <pre><code id="bibtex">@unpublished{cheon2026seasonedplace,
-  title  = {{Seasoned Place}: Benchmarking Spatial Understanding for Seasoned Robots},
-  author = {Cheon, Jonguk and Heo, Jeonghwa and Park, Seokjin and Park, Yeonsoo and
-            Choe, Gyeongrak and Kim, H. Jin and Jang, Youngseok},
-  year   = {2026},
-  note   = {Manuscript in preparation}
+    <pre><code id="bibtex">@misc{cheon2026seasonedplace,
+  title         = {{Seasoned Place}: Benchmarking Spatial Understanding for Seasoned Robots},
+  author        = {Cheon, Jonguk and Heo, Jeonghwa and Park, Seokjin and Park, Yeonsoo and
+                   Choe, Gyeongrak and Kim, H. Jin and Jang, Youngseok},
+  year          = {2026},
+  eprint        = {2612.41439},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.RO},
+  url           = {https://arxiv.org/abs/2612.41439}
 }</code></pre>
   </section>
 </main>

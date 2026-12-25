@@ -379,6 +379,9 @@ main .demo-section .part-heading p {margin-top:7px}
 
 /* Keep pointer hints on the devices that can use them. */
 canvas[data-panning] {cursor:move!important}
+canvas[data-wheel-zoom],.ct1-view:has(canvas[data-wheel-zoom]) {
+  outline:1px solid var(--muted);outline-offset:-1px;
+}
 @media (hover:none) and (pointer:coarse) {
  .mouse-hint {display:none}
 }

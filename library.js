@@ -132,7 +132,7 @@ export function instanceLibrary(onSelect){
       const info=data.library[id];
       $('selected-name').textContent=name(id);
       $('selected-meta').textContent=visits+(visits===1?' visit':' visits');
-      canvas.setAttribute('aria-label',name(id)+'. Drag or use arrow keys to rotate. Scroll or use plus and minus to zoom. Right-drag or use Shift and the arrow keys to pan. Home resets the view.');
+      canvas.setAttribute('aria-label',name(id)+'. Drag or use arrow keys to rotate. Click then scroll to zoom, or use plus and minus. Escape stops wheel zoom. Right-drag or use Shift and the arrow keys to pan. Home resets the view.');
       const feedback=$('object-feedback');
       feedback.textContent='Loading mesh…';
       const ready=await viewer.select(data,id,index,info).catch(()=>false);

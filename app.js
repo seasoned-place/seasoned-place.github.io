@@ -41,11 +41,3 @@ function updateResults() {
 }
 $$('[data-result]').forEach(button => button.addEventListener('click', () => { resultDataset = button.dataset.result; $$('[data-result]').forEach(b => b.setAttribute('aria-pressed', String(b === button))); updateResults(); }));
 $('#result-setting').addEventListener('change', updateResults); $('#result-iou').addEventListener('change', updateResults); updateResults();
-
-let toastTimer;
-function toast(message) { $('#toast').textContent = message; $('#toast').classList.add('visible'); clearTimeout(toastTimer); toastTimer = setTimeout(() => $('#toast').classList.remove('visible'), 2800); }
-$('#copy-bibtex').addEventListener('click', async () => {
-  const text = $('#bibtex').textContent;
-  try { await navigator.clipboard.writeText(text); toast('BibTeX copied'); }
-  catch { const input = document.createElement('textarea'); input.value = text; document.body.append(input); input.select(); const ok = document.execCommand('copy'); input.remove(); toast(ok ? 'BibTeX copied' : 'Select the reference to copy it.'); }
-});

@@ -52,4 +52,24 @@ $$('.task-tabs, .outcome-tabs, .stage-nav, .figure-picker').forEach(list => list
   if (next != null) { e.preventDefault(); buttons[next].focus(); buttons[next].click(); }
 }));
 
+// Use the visible reference on each page as the clipboard source.
+let toastTimer;
+$('#copy-bibtex')?.addEventListener('click', async () => {
+  const reference=$('#bibtex'),toast=$('#toast');
+  let copied=false;
+  try {
+    await navigator.clipboard.writeText(reference.textContent);
+    copied=true;
+  } catch {
+    const selection=window.getSelection();
+    selection.selectAllChildren(reference);
+    copied=document.execCommand?.('copy');
+    if(copied)selection.removeAllRanges();
+  }
+  toast.textContent=copied?'BibTeX copied':'Reference selected. Copy it with your browser.';
+  toast.classList.add('visible');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>toast.classList.remove('visible'),2800);
+});
+
 export {$,$$,clamp,scenes,neutral};

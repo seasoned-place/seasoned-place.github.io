@@ -147,7 +147,7 @@
   .authors {font-size:.85rem}
   .paper-intro h1 {font-size:1.54rem}
   .paper-actions a {font-size:.73rem;padding-inline:7px}
-  .paper-actions svg {display:none}
+  .paper-actions svg {width:13px;height:13px}
   .affiliations {font-size:.8rem;gap:1px 11px}
 }
 .section {padding-block:clamp(78px,8.2vw,115px)}

@@ -77,11 +77,14 @@ const examples=[['input','RGB observation'],...methods].map(([key,label])=>{
     img.onclick=btn.onclick;
   }else{
     canvas.tabIndex=0;
-    canvas.setAttribute('aria-label',label+'. Drag or use arrow keys to rotate all maps. Scroll to zoom. Right-drag or use Shift and the arrow keys to pan. Home restores the paper views. Enter enlarges this figure.');
+    canvas.setAttribute('aria-label',label+'. Drag or use arrow keys to rotate all maps. Click then scroll to zoom, or use plus and minus. Escape stops wheel zoom. Right-drag or use Shift and the arrow keys to pan. Home restores the paper views. Enter enlarges this figure.');
     view.append(canvas);
     canvas.addEventListener('keydown',e=>{
       if(e.key==='Home')reset();
-      if(e.key==='Enter')enlarge(key,label);
+      if(e.key==='Enter'){
+        e.preventDefault();
+        enlarge(key,label);
+      }
     });
   }
   return {key,canvas,img};
@@ -100,6 +103,7 @@ const control=orbit(panel.map(view=>view.canvas),defaults,({yaw,pitch,zoom,panX,
     render(canvas,[{cloud,cam,radius:Math.max(1.45,.028*scale),light:room==='replica'?1.3:1}]);
   }
 },{explore,tap(e){
+  if(e.pointerType==='mouse')return;
   const item=panel.find(({canvas})=>canvas===e.currentTarget);
   if(item)enlarge(item.key,item.img.alt);
 }});
@@ -133,7 +137,7 @@ async function loadMaps(){
   }catch{
     if(ticket!==version)return;
     reset();
-    $('ct1-caption').textContent='The 3D preview is unavailable. Click any panel to inspect the original paper views.';
+    $('ct1-caption').textContent='The 3D preview is unavailable. Select a caption to inspect the original paper views.';
   }finally{
     if(ticket===version)gallery.setAttribute('aria-busy','false');
   }
