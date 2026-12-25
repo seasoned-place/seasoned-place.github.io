@@ -18,25 +18,28 @@ export async function packed(path,scale=1000){
   }
   return cloud;
 }
-// CT1 stores four delta-coded Int16 streams, X/Y/Z (5 mm) and instance.
-// Accumulate in Int16 so the signed wraparound also decodes large jumps.
-export async function comparisonCloud(buffer){
+// Each channel is a stream of signed 16-bit deltas. Wrap at 16 bits on decode.
+export async function unpackDeltas(buffer,channels){
   const header=new Uint8Array(buffer);
   if(header[0]===31&&header[1]===139){
     const decoded=new Blob([buffer]).stream().pipeThrough(new DecompressionStream('gzip'));
     buffer=await new Response(decoded).arrayBuffer();
   }
-  if(!buffer.byteLength||buffer.byteLength%8)throw Error('Invalid CT1 cloud');
-  const deltas=new Int16Array(buffer),points=new Float32Array(deltas.length);
-  const count=deltas.length/4;
-  for(let j=0;j<4;j++){
+  if(!buffer.byteLength||buffer.byteLength%(2*channels))throw Error('Invalid map data');
+  const deltas=new Int16Array(buffer),points=new Int16Array(deltas.length);
+  const count=deltas.length/channels;
+  for(let j=0;j<channels;j++){
     let v=0;
     for(let i=0;i<count;i++){
       v=(v+deltas[j*count+i])<<16>>16;
-      points[4*i+j]=j===3?v:v/200;
+      points[channels*i+j]=v;
     }
   }
   return points;
+}
+export async function comparisonCloud(buffer){
+  const coords=await unpackDeltas(buffer,4);
+  return Float32Array.from(coords,(value,i)=>i%4===3?value:value/200);
 }
 
 export function size(canvas,limit=2){
@@ -65,6 +68,11 @@ function ramp(color){
   return out;
 }
 const ramps=palette.map(ramp);
+export function instanceRamps(colors){
+  const table=[];
+  for(const [id,hex] of Object.entries(colors))table[id]=ramp(hex);
+  return table;
+}
 const scratch=new WeakMap();
 // Rasterize circular footprints at subpixel centers. Rounding the center to
 // integral pixels made whole clusters jump together on slow camera moves.
@@ -88,6 +96,42 @@ function footprints(width,radius){
   kernels.set(key,table);
   return table;
 }
+// CT1 draws seven maps on every pointer move. Resolve points that share a
+// screen pixel before rasterizing their footprints. Keep the subpixel centre.
+function projectInstances(buffer,cloud,cam,shades,floorZ,kernels,r,w,h){
+  const {m,u,v}=cam,{rgba,z}=buffer;
+  const front=buffer.front??=new Float32Array(w*h);
+  const offsets=buffer.offsets??=new Uint8Array(w*h);
+  const colors=buffer.colors??=new Uint32Array(w*h);
+  front.fill(-Infinity);
+  for(let j=0;j<cloud.length;j+=4){
+    const X=cloud[j],Y=cloud[j+1],Z=cloud[j+2];
+    const fx=m[0]*X+m[1]*Y+u,fy=m[3]*X+m[4]*Y+m[5]*Z+v;
+    const x=Math.floor(fx),y=Math.floor(fy);
+    if(x<r||x>=w-r||y<r||y>=h-r)continue;
+    const d=m[6]*X+m[7]*Y+m[8]*Z,i=y*w+x;
+    if(d<=front[i])continue;
+    front[i]=d;
+    colors[i]=shades[cloud[j+3]][clamp(Math.round(95+(Z-floorZ)*9),85,116)];
+    offsets[i]=((fy-y)*steps|0)*steps+((fx-x)*steps|0);
+  }
+  for(let i=0;i<front.length;i++){
+    const d=front[i];
+    if(d===-Infinity)continue;
+    const {offsets:delta,coverage}=kernels[offsets[i]],c=colors[i];
+    for(let k=0;k<delta.length;k++){
+      const a=i+delta[k];
+      if(d<=z[a])continue;
+      const alpha=coverage[k];
+      if(alpha>=128){
+        z[a]=d;rgba[a]=c;
+      }else if(alpha>(rgba[a]>>>24)){
+        rgba[a]=(c&0xffffff)|(alpha<<24);
+      }
+    }
+  }
+}
+
 export function render(canvas,layers){
   const w=canvas.width,h=canvas.height,ctx=canvas.getContext('2d');
   let buffer=scratch.get(canvas);
@@ -99,9 +143,13 @@ export function render(canvas,layers){
   const {pixels,rgba,z}=buffer;
   rgba.fill(0);z.fill(-Infinity);
   const base=dark()?94:77;
-  for(const {cloud,cam,color,radius=1.4,limit=cloud.length,light=1} of layers){
+  for(const {cloud,cam,color,radius=1.4,limit=cloud.length,light=1,shades,floorZ=0} of layers){
     const {m,u,v,lens}=cam,lut=color?ramp(color):null;
     const r=Math.ceil(radius+.5),table=footprints(w,radius);
+    if(shades){
+      projectInstances(buffer,cloud,cam,shades,floorZ,table,r,w,h);
+      continue;
+    }
     for(let j=0;j<limit;j+=4){
       const X=cloud[j],Y=cloud[j+1],Z=cloud[j+2];
       const d=m[6]*X+m[7]*Y+m[8]*Z;
@@ -140,6 +188,19 @@ export function render(canvas,layers){
             rgba[a]=rb|(g<<8)|(b<<16)|(Math.round(out)<<24);
           }
         }
+      }
+    }
+  }
+  if(layers[0]?.shades){
+    // A small contact shadow at depth discontinuities keeps thin surfaces legible.
+    const off=Math.max(2,Math.round(w/105)),row=w*off;
+    for(let i=row;i<z.length-row;i++){
+      if(!rgba[i])continue;
+      const depth=z[i]+.065;
+      const count=(z[i-off]>depth)+(z[i+off]>depth)+(z[i-row]>depth)+(z[i+row]>depth);
+      if(count){
+        const k=1-.08*count;
+        for(let j=4*i;j<4*i+3;j++)pixels.data[j]*=k;
       }
     }
   }

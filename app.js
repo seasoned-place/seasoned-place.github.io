@@ -1,5 +1,5 @@
 import {$,$$} from './shared.js';
-import './film.js';
+import './film.js?v=2';
 import './matcher.js';
 import {showTask} from './tasks.js';
 

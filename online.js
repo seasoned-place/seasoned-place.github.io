@@ -1,4 +1,5 @@
 import {scrub} from './scrub.js';
+import {unpackDeltas} from './cloud.js?v=2';
 const $=id=>document.getElementById(id);
 const dark=()=>document.documentElement.dataset.theme==='dark';
 const textColor=()=>dark()?'#f0f5f8':'#20272d';
@@ -46,13 +47,16 @@ function trajectory(matrix,w,h,state){
   ctx.beginPath();ctx.moveTo(11,0);ctx.lineTo(-7,-7);ctx.lineTo(-4,0);ctx.lineTo(-7,7);
   ctx.closePath();ctx.fill();ctx.stroke();
 }
-function unpack(blocks,coords,colors){
+function unpack(blocks,coords,colors,showTentative){
   let n=0;
-  for(let j=1;j<blocks.length;j+=3)n+=blocks[j];
+  for(let j=0;j<blocks.length;j+=3){
+    if(showTentative||blocks[j+2]>=0)n+=blocks[j+1];
+  }
   const data=new Float32Array(n*7);
   let k=0;
   for(let j=0;j<blocks.length;j+=3){
     const start=blocks[j],count=blocks[j+1],id=blocks[j+2];
+    if(id<0&&!showTentative)continue;
     const rgb=colors[id]||[.69,.72,.75];
     for(let i=start;i<start+count;i++){
       const z=coords[3*i+2]/200;
@@ -70,6 +74,17 @@ async function load(Scene){
   const ctx=$('online-rgb').getContext('2d');
   let current=0,request=0,run=0,version=0;
   const rooms=[...document.querySelectorAll('[data-run]')];
+  const toggle=$('online-tentative');
+  let displayed=null;
+  function renderMap(state){
+    displayed=state;
+    const show=toggle.getAttribute('aria-checked')==='true';
+    scene.setLayers([{data:unpack(state.blocks,coords,colors,show)}]);
+  }
+  toggle.onclick=()=>{
+    toggle.setAttribute('aria-checked',String(toggle.getAttribute('aria-checked')!=='true'));
+    if(displayed)renderMap(displayed);
+  };
   async function switchRun(room){
     const ticket=++version,office=room==='office';
     stop();request++;sheets.clear();
@@ -77,18 +92,19 @@ async function load(Scene){
     $('online').setAttribute('aria-busy','true');
     $('online-status').textContent='Loading recorded map updates…';
     $('online-source').textContent=office?'Day 15 · Research':'Week 02 · Full lab meeting';
-    seek.disabled=play.disabled=true;
+    seek.disabled=play.disabled=toggle.disabled=true;
+    displayed=null;
     path='assets/online/'+(office?'':'conference/');
     try{
       const [record,binary]=await Promise.all(['record.json','states.bin'].map(async (file,i)=>{
-        const res=await fetch(path+file);
+        const res=await fetch(path+file+'?v=2');
         if(!res.ok)throw Error(file);
-        return i?res.arrayBuffer():res.json();
+        return i?unpackDeltas(await res.arrayBuffer(),3):res.json();
       }));
       if(version!==ticket)return;
       ({states}=record);
       colors=record.palette.map(hex=>[0,2,4].map(j=>parseInt(hex.slice(j,j+2),16)/255));
-      coords=new Int16Array(binary);
+      coords=binary;
       Object.assign(scene.defaults,office?{yaw:1.09,pitch:.864,distance:12.8,target:[-.72,-.64,.8]}:
         {yaw:1.49,pitch:.96,distance:13.4,target:[0,0,.72]});
       scene.reset();
@@ -97,7 +113,7 @@ async function load(Scene){
       await display(states.length-1);
       if(version!==ticket)return;
       stop();
-      seek.disabled=play.disabled=false;
+      seek.disabled=play.disabled=toggle.disabled=false;
       // Decode the remaining RGB contact sheets in order of use on interaction.
       const warm=async()=>{
         for(let i=0;i<states.length&&version===ticket;i+=16)await image(i).catch(()=>{});
@@ -127,7 +143,7 @@ async function load(Scene){
     $('online-clock').textContent=state.t.toFixed(1)+' / '+states.at(-1).t.toFixed(1)+' s';
     seek.setAttribute('aria-valuetext',state.t.toFixed(1)+' seconds · '+state.confirmed+' confirmed objects');
     scene.overlay=(...args)=>trajectory(...args,state);
-    scene.setLayers([{data:unpack(state.blocks,coords,colors)}]);
+    renderMap(state);
     $('online-status').textContent='';
     ctx.drawImage(img,(i%4)*480,(Math.floor(i/4)%4)*270,480,270,0,0,480,270);
     if(i%16>=12&&i+4<states.length)image(i+4).catch(()=>{});

@@ -149,9 +149,9 @@ function setup(video){
     for(const b of buttons)b.setAttribute('aria-pressed',String(b===button));
     const room=button.dataset.film;
     chooser.querySelector('#movie-source').textContent=labels[room];
-    video.poster='assets/film/'+room+'.webp';
+    video.poster='assets/film/'+room+'.webp?v=2';
     auto=!reduce.matches;
-    load('assets/film/'+room+'.mp4');
+    load('assets/film/'+room+'.mp4?v=2');
   };
 }
 films.forEach(setup);

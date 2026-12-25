@@ -300,15 +300,18 @@ main .figure-note:empty {display:none}
   .task-diagram figcaption p {margin-top:2px}
 }
 
-/* Compare paper figures first. The sampled point clouds appear only on drag. */
+/* Use one calibrated renderer before, during and after interaction. */
 .cloud-grid figure {min-width:0}
 .cloud-grid .ct1-view {position:relative;width:100%;aspect-ratio:447/281;border-radius:8px}
 .cloud-grid .ct1-view img,.cloud-grid .ct1-view canvas {width:100%;height:100%;aspect-ratio:447/281}
 .cloud-grid .ct1-view img {cursor:zoom-in;background:white;user-select:none}
 .cloud-grid .ct1-view canvas {position:absolute;inset:0;opacity:0;touch-action:none}
 .cloud-grid .ct1-view:has(canvas:focus-visible) {outline:2px solid var(--ink);outline-offset:2px}
-.cloud-grid.rotating .ct1-view canvas {opacity:1;background:var(--surface)}
-.cloud-grid.rotating figure:not(:first-of-type) img {visibility:hidden}
+.cloud-grid:not(.paper-only) figure:not(:first-of-type) img {visibility:hidden}
+.cloud-grid:not(.maps-ready) .ct1-view canvas {pointer-events:none}
+.cloud-grid.maps-ready .ct1-view canvas {opacity:1;background:var(--bg)}
+:root[data-theme=light] .cloud-grid.maps-ready .ct1-view canvas {background:white}
+.cloud-grid[aria-busy=true] .ct1-view {background:var(--surface)}
 .cloud-grid figure figcaption {margin-top:7px}
 .cloud-grid figcaption button {background:none;color:inherit;font:inherit;letter-spacing:inherit;padding:2px 4px;cursor:zoom-in}
 .cloud-grid figcaption button:hover {text-decoration:underline;text-underline-offset:3px}

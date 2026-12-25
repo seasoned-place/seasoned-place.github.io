@@ -1,9 +1,9 @@
 import {bindViewport,defaultView} from './viewport.js';
 import {$,$$,clamp,scenes,neutral} from './shared.js';
-import './film.js';
+import './film.js?v=2';
 import './matcher.js';
 import './stages.js';
-import {initOnline} from './online.js';
+import {initOnline} from './online.js?v=2';
 
 // Keep older references to the results and modules sections usable.
 function followLegacyLink(){

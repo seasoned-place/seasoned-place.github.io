@@ -83,6 +83,15 @@ main #dataset #event-explorer {margin-top:var(--reading-gap)}
 .point-stage canvas {position:absolute;inset:0;cursor:grab;touch-action:none}
 #online-line {pointer-events:none}
 #online-reset {position:absolute;top:12px;right:12px;background:var(--bg)}
+#online .run-meta {align-items:center}
+#online-tentative {position:relative;display:inline-flex;align-items:center;gap:9px;padding:7px 0;border:0;background:transparent;color:var(--muted);font:inherit;font-size:.86rem;cursor:pointer}
+#online-tentative::before {content:"";width:30px;height:18px;border-radius:12px;background:color-mix(in srgb,var(--ink) 30%,var(--bg))}
+#online-tentative::after {content:"";position:absolute;left:3px;top:calc(50% - 6px);width:12px;height:12px;background:var(--bg);border-radius:50%}
+#online-tentative[aria-checked=true]::before {background:var(--ink)}
+#online-tentative[aria-checked=true]::after {transform:translateX(12px)}
+#online-tentative:is(:hover,[aria-checked=true]) {color:var(--ink)}
+#online-tentative:disabled {opacity:.5;cursor:default}
+@media(pointer:coarse){#online-tentative {min-height:44px}}
 .mask-view canvas {width:100%;aspect-ratio:16/9;height:auto}
 .run-counters {display:flex;align-items:center;justify-content:space-around;text-align:center;padding:15px 0 8px;color:var(--muted);font-size:.8rem;flex:1}
 .run-counters b {display:block;font:500 1.56rem/1.42 Inter;color:var(--ink);font-variant-numeric:tabular-nums}

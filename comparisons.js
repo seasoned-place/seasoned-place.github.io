@@ -1,4 +1,4 @@
-import {comparisonCloud,camera,orbit,size,render} from './cloud.js';
+import {comparisonCloud,camera,orbit,size,render,instanceRamps,dark} from './cloud.js?v=2';
 const $=id=>document.getElementById(id);
 const caption=select=>select.selectedOptions[0].textContent;
 function group(key,update){
@@ -37,13 +37,13 @@ const gallery=$('map-examples'),methods=[
   ['conceptgraphs','ConceptGraphs'],['glasses','Glasses'],['ours','Preseasoned-SLAM']
 ];
 const scenes={
-  office:{offset:0,title:'Office · Day 10 · Meeting',center:[-.63,-.65,.9],span:[11.6,9.4],yaw:.18,pitch:.94},
-  conference:{offset:2,title:'Conference room · Week 02 · Full lab meeting',center:[.04,.12,1.32],span:[12.4,10.6],yaw:-.14,pitch:.72},
-  scannet:{offset:4,title:'ScanNet++ · 791a5c253d',center:[3.4,2.45,1.38],span:[8.2,5.9],yaw:.18,pitch:.78},
-  replica:{offset:6,title:'Replica · room0',center:[3,1.18,-.13],span:[8.6,6.8],yaw:-.15,pitch:.92}
+  office:{offset:0,title:'Office · Day 10 · Meeting'},
+  conference:{offset:2,title:'Conference room · Week 02 · Full lab meeting'},
+  scannet:{offset:4,title:'ScanNet++ · 791a5c253d'},
+  replica:{offset:6,title:'Replica · room0'}
 };
 const paper=$('paper-pair'),root='assets/comparisons/';
-let scene,room,version=0,visible=false,ready=false,interactive=false;
+let scene,room,view,manifest,version=0,visible=false,ready=false,interactive=false;
 function photo(key,column=0){
   return root+'ct1-'+key+'-'+(scene.offset+column)+'.jpg';
 }
@@ -90,27 +90,40 @@ const examples=[['input','RGB observation'],...methods].map(([key,label])=>{
   return {key,canvas,img};
 });
 const panel=examples.slice(1);
-const defaults={yaw:.18,pitch:.94,zoom:1};
+const defaults={yaw:0,pitch:0,zoom:1};
 const control=orbit(panel.map(view=>view.canvas),defaults,({yaw,pitch,zoom,panX,panY})=>{
-  if(!ready||!interactive)return;
-  for(const {canvas,cloud} of panel){
+  if(!ready)return;
+  for(const {canvas,cloud,shades} of panel){
     const dims=size(canvas);
     if(!dims)continue;
     const [w,h]=dims;
-    const scale=zoom*Math.min(w/scene.span[0],h/scene.span[1]);
-    const cam=camera(w*(.5+panX),h*(.5+.01*zoom+panY),scale,scene.center,yaw,pitch);
-    // Replica's floor is about 1.5 m below the origin used by the other scenes.
-    render(canvas,[{cloud,cam,radius:Math.max(1.45,.028*scale),light:room==='replica'?1.3:1}]);
+    const unit=Math.min(w/447,h/281);
+    const cam=camera(w*(.5+panX),h*(.5+panY),view.scale*unit*zoom,view.center,yaw,pitch);
+    const radius=Math.max(1.25,unit*Math.min(4.6,2.12*Math.sqrt(zoom)));
+    render(canvas,[{cloud,cam,radius,shades,floorZ:view.z}]);
+    // The paper's neutral floor provides orientation only. It is never part of a prediction.
+    const ctx=canvas.getContext('2d');
+    ctx.save();
+    ctx.globalCompositeOperation='destination-over';
+    ctx.beginPath();
+    for(const [x,y] of view.floor)ctx.lineTo(...cam.project([x,y,view.z]));
+    ctx.closePath();
+    ctx.fillStyle=dark()?'#30373e':'#efeeec';
+    ctx.strokeStyle=dark()?'#3d444a':'#e6e4e1';
+    ctx.lineWidth=unit*2;ctx.stroke();ctx.fill();
+    ctx.restore();
   }
+  gallery.classList.add('maps-ready');
+  gallery.setAttribute('aria-busy','false');
 },{explore,tap(e){
   if(e.pointerType==='mouse')return;
   const item=panel.find(({canvas})=>canvas===e.currentTarget);
   if(item)enlarge(item.key,item.img.alt);
 }});
 function sync(){
-  gallery.classList.toggle('rotating',interactive&&ready);
   $('maps-reset').disabled=!interactive;
-  $('ct1-caption').textContent=interactive&&!ready?'Loading the 3D maps…':'';
+  $('maps-in').disabled=$('maps-out').disabled=!ready;
+  $('ct1-caption').textContent='';
 }
 function explore(){
   if(interactive)return;
@@ -124,27 +137,42 @@ $('maps-in').onclick=()=>control.zoom(1.2);
 $('maps-out').onclick=()=>control.zoom(1/1.2);
 async function loadMaps(){
   const ticket=++version;
+  const keyRoom=room;
   gallery.setAttribute('aria-busy','true');
   try{
-    const clouds=await Promise.all(panel.map(async({key})=>{
-      const result=await fetch(root+room+'-'+key+'.bin');
+    const read=async path=>{
+      const result=await fetch(root+path+'?v=2');
       if(!result.ok)throw Error('Map unavailable');
-      return comparisonCloud(await result.arrayBuffer());
-    }));
+      return result;
+    };
+    const [config,...clouds]=await Promise.all([
+      manifest||read('clouds.json').then(r=>r.json()),
+      ...panel.map(async({key})=>comparisonCloud(await (await read(keyRoom+'-'+key+'.bin')).arrayBuffer()))
+    ]);
     if(ticket!==version)return;
-    panel.forEach((item,i)=>item.cloud=clouds[i]);
-    ready=true;sync();control.draw();
+    manifest=config;
+    const settings=config[keyRoom];
+    panel.forEach((item,i)=>{
+      const meta=settings.maps[item.key];
+      if(clouds[i].length!==meta.points*4)throw Error('Map version mismatch');
+      item.cloud=clouds[i];
+      item.shades=instanceRamps(meta.colors);
+    });
+    view=settings.view;
+    Object.assign(defaults,{yaw:view.yaw,pitch:view.pitch});
+    ready=true;reset();
   }catch{
     if(ticket!==version)return;
-    reset();
+    ready=false;reset();
+    gallery.classList.add('paper-only');
+    gallery.setAttribute('aria-busy','false');
     $('ct1-caption').textContent='The 3D preview is unavailable. Select a caption to inspect the original paper views.';
-  }finally{
-    if(ticket===version)gallery.setAttribute('aria-busy','false');
   }
 }
 function maps(key){
+  if(key===room&&ready)return;
   room=key;scene=scenes[room];ready=false;
-  Object.assign(defaults,{yaw:scene.yaw,pitch:scene.pitch});
+  gallery.classList.remove('maps-ready','paper-only');
   for(const button of document.querySelectorAll('[data-map-room]')){
     button.setAttribute('aria-pressed',button.dataset.mapRoom===room);
   }
@@ -164,7 +192,7 @@ maps('office');
 const watcher=new IntersectionObserver(entries=>{
   if(!entries[0].isIntersecting)return;
   visible=true;watcher.disconnect();loadMaps();
-},{rootMargin:'420px'});
+},{rootMargin:'1000px'});
 watcher.observe(gallery);
 
 // Single example from Appendix CT2 outcomes. Submitted, true, false, unscored, missed, F1.
